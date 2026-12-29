@@ -57,6 +57,15 @@ To Do and Leases show loans among other things, and a page with one list refused
 - the settings file alone signs nobody in, since it keeps passkeys, sessions and tokens only as digests
   - await _Companion.open(Subject.default) captures app then await app.create("/auth/accounts", { name: "Hand", passkey: "barn-owl" }) captures hand then await app.signIn(hand) captures session then await app.create("/auth/tokens", { name: "scale" }) captures made then await app.files() then app.file("settings.json") captures file -> file.includes("Hand") && !file.includes("barn-owl") && !file.includes(session.token) && !file.includes(made.token)
 
+## What an admin changes holds at once
+
+A sign-in lasts seven days, and what a session may do is written into it when it starts. So a change to an account goes to its sessions too. Otherwise someone let go would keep the farm's records open for the rest of the week.
+
+- deleting an account signs it out
+  - await _Companion.open(Subject.default) captures app then await app.create("/auth/accounts", { name: "Hand", passkey: "barn-owl" }) captures hand then await app.signIn(hand) captures session then await session.reads("/events") captures before then await app.ask("admin", "DELETE", `/auth/accounts/${hand.id}`) then await session.reads("/events") captures after -> before === 200 && after === 401
+- a role taken away is gone from a session already open, and one given is there
+  - await _Companion.open(Subject.default) captures app then await app.create("/auth/accounts", { name: "Hand", passkey: "barn-owl" }) captures hand then await app.signIn(hand) captures session then await session.reads("/revenue") captures before then await app.ask("admin", "PATCH", `/auth/accounts/${hand.id}`, { roles: { financials: true } }) then await session.reads("/revenue") captures given then await app.ask("admin", "PATCH", `/auth/accounts/${hand.id}`, { roles: { financials: false } }) then await session.reads("/revenue") captures taken -> before === 403 && given === 200 && taken === 403
+
 ## A shared link is a report, not a way in
 
 An inspector or a lender wants to see the records, not the app. A link needs no sign-in, so what it opens is one plain page of what it was made for, and only an admin can make one.

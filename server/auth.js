@@ -79,6 +79,18 @@ export async function destroySession(request) {
 	await saveSessions(rest);
 }
 
+// An account's sessions follow it: they take its name and roles as they are now, and end when it is gone (null)
+export async function syncSessions(id, account) {
+	const kept = Object.entries(sessions())
+		.filter(([, session]) => account || session.id !== id)
+		.map(([key, session]) => [
+			key,
+			session.id === id ? { ...session, name: account.name, roles: account.roles } : session,
+		]);
+
+	await saveSessions(Object.fromEntries(kept));
+}
+
 export function sessionCookie(token, clear = false) {
 	const secure = _tlsActive ? '; Secure' : '';
 

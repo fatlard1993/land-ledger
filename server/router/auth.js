@@ -3,7 +3,7 @@ import { nanoid } from 'nanoid';
 import { requestMatch } from '@vanilla-bean/components/app';
 
 import settingsDb from '../database/settings';
-import { createSession, digest, getSession, destroySession, sessionCookie, requireRole } from '../auth';
+import { createSession, digest, getSession, destroySession, sessionCookie, syncSessions, requireRole } from '../auth';
 
 // ── Login delay ────────────────────────────────────────────────────────────────
 // Each address's wrong passkeys add a growing delay before its next try, so a script on the LAN
@@ -208,6 +208,7 @@ const handleUpdateAccount = async (request, id) => {
 	if (accounts[idx].id === 'admin') accounts[idx].roles.admin = true;
 
 	await settingsDb.set('accounts', accounts);
+	await syncSessions(id, accounts[idx]);
 
 	const { passkey: _, ...safe } = accounts[idx];
 
@@ -227,6 +228,7 @@ const handleDeleteAccount = async (request, id) => {
 	if (filtered.length === accounts.length) return new Response(null, { status: 404 });
 
 	await settingsDb.set('accounts', filtered);
+	await syncSessions(id, null);
 
 	return new Response(null, { status: 204 });
 };
