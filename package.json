@@ -12,7 +12,9 @@
 	"scripts": {
 		"prepare": "bun run prepare:githooks",
 		"prepare:githooks": "[ -n \"$CI\" ] && exit 0 || (git config --local core.hooksPath .githooks || echo 'Cannot set core.hooksPath -- push checks will not run')",
-		"test": "bun test",
+		"test": "bun test && bun run lld",
+		"lld": "lldtdd run --no-mutate",
+		"lld:lint": "lldtdd lint",
 		"build": "bun run build:clean && bun run client/build.js",
 		"build:clean": "rm -rf ./client/build/",
 		"start": "NODE_ENV=production bun server/index.js",
@@ -67,6 +69,7 @@
 		"eslint-plugin-write-good-comments": "^0.2.0",
 		"globals": "^17.14.0",
 		"happy-dom": "^21.0.4",
+		"lldtdd": "^0.4.1",
 		"marked": "^18.2.0",
 		"prettier": "3.10.1",
 		"puppeteer-core": "^25.17.0"

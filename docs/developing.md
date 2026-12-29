@@ -65,16 +65,22 @@ A write goes to a temporary file that is then renamed over the real one, so a cr
 - `client/` has a folder for each page. `client/Map/` is the largest: `Map.js` sets up the map, a `*Layer.js` draws each kind of shape, and `FieldPanel.js` is the panel for all of them.
 - `client/offlineQueue.js` holds writes made without a connection, and `client/sw.js` is the service worker.
 - `server/router/` has the routes, and `server/database/` the storage.
+- `lld/` has the design documents: what was decided, and why.
+
+## The design documents
+
+The rules that are easy to get wrong are written down in [money](https://github.com/fatlard1993/land-ledger/blob/main/lld/money.lld.md), [yields](https://github.com/fatlard1993/land-ledger/blob/main/lld/yields.lld.md), [records](https://github.com/fatlard1993/land-ledger/blob/main/lld/records.lld.md) and [access](https://github.com/fatlard1993/land-ledger/blob/main/lld/access.lld.md): what counts as revenue and cost, what a delete takes with it, who may see what. Each rule has its reason and a check beside it, and [lldtdd](https://fatlard1993.github.io/lldtdd/) runs the checks against the code. To change a rule, change it there too.
 
 ## Change it
 
 ```bash
-bun test
+bun run build
+bun run test
 bun run lint
 bun run format
 ```
 
-Lint and the tests run again when you push. If you change how a page looks, retake the pictures in these docs:
+`bun run test` is the tests and then the design documents; `bun test` and `bun run lld` run one or the other. One test asks for the built page, so build once first. Lint, the tests and the documents run again when you push. If you change how a page looks, retake the pictures in these docs:
 
 ```bash
 bun run screenshots
