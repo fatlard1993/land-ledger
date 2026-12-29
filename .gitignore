@@ -3,3 +3,4 @@ client/build/
 *.landLedger.json
 .env
 .DS_Store
+site/build/
