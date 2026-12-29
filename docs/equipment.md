@@ -16,7 +16,7 @@ When a job is close it turns yellow, and when it is late it turns red. Either wa
 
 ## Keep its history
 
-**Log work** records maintenance, repairs and upgrades, with the date, the cost, the parts, and the hours at the time. The machine's hours are brought up to date as you do.
+**Log work** records maintenance, repairs and upgrades, with the date, the cost, the parts, and the hours at the time. The machine's hours are brought up to date as you do, unless you untick the box.
 
 A machine can be marked **Needs maintenance**, **Needs service** or **Out of service**, and then it is on the To Do page. Logging the maintenance or the repair clears the mark.
 

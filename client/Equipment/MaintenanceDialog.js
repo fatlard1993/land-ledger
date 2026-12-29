@@ -116,17 +116,20 @@ export default class MaintenanceDialog extends FormDialog {
 			],
 			onSave: async d => {
 				return stayOpenFor(
-					await options.onSave?.({
-						equipmentId: equipment.id,
-						workType: this._workType,
-						type: d.type,
-						date: d.date,
-						usageAtService: toNum(d.usageAtService),
-						cost: toNum(d.cost),
-						parts: d.parts,
-						procedure: d.procedure,
-						properties: d.props,
-					}),
+					await options.onSave?.(
+						{
+							equipmentId: equipment.id,
+							workType: this._workType,
+							type: d.type,
+							date: d.date,
+							usageAtService: toNum(d.usageAtService),
+							cost: toNum(d.cost),
+							parts: d.parts,
+							procedure: d.procedure,
+							properties: d.props,
+						},
+						{ usage: this._usageToSet?.() ?? null },
+					),
 				);
 			},
 			...(isEdit && {
@@ -201,8 +204,8 @@ export default class MaintenanceDialog extends FormDialog {
 
 			lbl.elem.htmlFor = cbId;
 
-			this._shouldUpdateHours = () =>
-				cb.elem.checked && this.form.options.data.usageAtService ? Number(this.form.options.data.usageAtService) : null;
+			// What the machine's own hours become, or null to leave them
+			this._usageToSet = () => (cb.elem.checked ? toNum(this.form.options.data.usageAtService) : null);
 		}
 	}
 }

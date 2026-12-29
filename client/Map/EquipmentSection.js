@@ -56,15 +56,15 @@ export async function renderMaintenanceSection(equipment, maintenance, schedules
 		onPointerPress: () =>
 			new MaintenanceDialog({
 				equipment: item,
-				onSave: async data => {
+				onSave: async (data, { usage }) => {
 					const result = await createMaintenance({ body: data });
 
 					if (result?.status === 'error') return result;
 
 					if (result?.body) {
-						if (data.usageAtService) {
+						if (usage) {
 							await followUp(
-								updateEquipment(item.id, { body: { usage: data.usageAtService, _v: item._v } }),
+								updateEquipment(item.id, { body: { usage, _v: item._v } }),
 								"Service logged, but the equipment's usage wasn't updated",
 							);
 						}
@@ -167,7 +167,7 @@ export async function renderMaintenanceSection(equipment, maintenance, schedules
 			equipment: item,
 			workType: 'maintenance',
 			record: { type: schedule.name, date: toDateOnly() },
-			onSave: async data => {
+			onSave: async (data, { usage }) => {
 				const result = await createMaintenance({ body: data });
 
 				if (result?.status === 'error') return result;
@@ -183,9 +183,9 @@ export async function renderMaintenanceSection(equipment, maintenance, schedules
 					"Service logged, but the schedule's last-done date wasn't updated",
 				);
 
-				if (data.usageAtService) {
+				if (usage) {
 					await followUp(
-						updateEquipment(item.id, { body: { usage: data.usageAtService, _v: item._v } }),
+						updateEquipment(item.id, { body: { usage, _v: item._v } }),
 						"Service logged, but the equipment's usage wasn't updated",
 					);
 				}
