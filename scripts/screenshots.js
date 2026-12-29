@@ -483,7 +483,7 @@ try {
 
 			await press(page, 'Insights');
 
-			return picture(page, { clip: { x: 0, y: 0, width: 1280, height: 575 } });
+			return picture(page, { clip: { x: 0, y: 0, width: 1280, height: 830 } });
 		},
 
 		'to-do': async open => picture(await open('/#/todo', { viewport: { width: 1280, height: 1000 } })),

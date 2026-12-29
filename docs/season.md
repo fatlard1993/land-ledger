@@ -27,7 +27,7 @@ For sprays that need a full record, with the label's numbers and who applied it,
 
 Press **Insights** at the top of the Timeline. With two or more seasons of soil tests, you get a line for each field. Below the charts, a grid shows what each field grew over five seasons.
 
-![Insights: organic matter and soil respiration rising over five seasons, a line for each of three fields](insights.png)
+![Insights: organic matter, soil respiration and yield per acre over five seasons, a line for each field](insights.png)
 
 The yield chart is per acre. It uses the yield you typed, or the total harvest over the field's acres, so a harvest needs one or the other to show.
 
