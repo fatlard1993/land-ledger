@@ -29,7 +29,7 @@ Press **Insights** at the top of the Timeline. With two or more seasons of soil 
 
 ![Insights: organic matter and soil respiration rising over five seasons, a line for each of three fields](insights.png)
 
-One caution: the chart named "Yield per acre over time" currently draws the whole field's harvest, not the yield per acre. Use it to compare a field with itself. The per-acre figures are in the timeline's harvest entries.
+The yield chart is per acre. It uses the yield you typed, or the total harvest over the field's acres, so a harvest needs one or the other to show.
 
 ## Run a trial
 

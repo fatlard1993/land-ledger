@@ -2,6 +2,7 @@ import { Chart, registerables } from 'chart.js';
 import { Card, Component, Elem, SectionLabel, styled, theme } from '@vanilla-bean/components';
 
 import { categoryMeta } from '../eventCategories';
+import { acresOf } from '../geo';
 import {
 	soilDataByField,
 	yieldDataByField,
@@ -65,12 +66,6 @@ const makeCanvas = (appendTo, height = 200) => {
 };
 
 export default class SeasonCharts extends Component {
-	constructor(options = {}) {
-		super(options);
-
-		this._charts = [];
-	}
-
 	build() {
 		this._renderCharts();
 	}
@@ -98,7 +93,7 @@ export default class SeasonCharts extends Component {
 		}
 
 		const soilData = soilDataByField(filtered);
-		const yieldData = yieldDataByField(filtered);
+		const yieldData = yieldDataByField(filtered, fields);
 		const econData = economicsByField(filtered);
 		const practices = practicesByFieldYear(filtered);
 
@@ -411,9 +406,11 @@ export default class SeasonCharts extends Component {
 	}
 
 	_renderEconChart(fieldId, econData, fields, years) {
-		const points = econData[fieldId];
+		const acres = acresOf(fields[fieldId]);
+		// The costs are per acre and the revenue is the whole field's, so without the acres they can't share a chart
+		if (!acres || !econData[fieldId]?.length) return;
 
-		if (!points?.length) return;
+		const points = econData[fieldId].map(point => ({ ...point, revenue: point.revenue / acres }));
 
 		const wrap = new ChartWrap({ appendTo: this });
 

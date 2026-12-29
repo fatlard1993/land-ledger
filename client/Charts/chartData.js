@@ -2,6 +2,7 @@
 
 import { parseDate, theme } from '@vanilla-bean/components';
 
+import { acresOf } from '../geo';
 import parseDetails from '../utils/parseDetails';
 
 const { colors } = theme;
@@ -56,9 +57,9 @@ export const soilDataByField = events => {
 	return byField;
 };
 
-// Returns { fieldId: [{year, yieldTotal, outputType, unit}] }
-// Uses harvest events — yield is the total quantity harvested that season
-export const yieldDataByField = events => {
+// Returns { fieldId: [{year, yieldPerAcre, crop, unit}] } from harvests: the yield as typed, or the total over the field's
+// acres. A harvest with neither is left out rather than drawn as a whole-field total.
+export const yieldDataByField = (events, fields) => {
 	const byField = {};
 
 	for (const event of events) {
@@ -66,7 +67,11 @@ export const yieldDataByField = events => {
 
 		const d = parseDetails(event.details);
 
-		if (d.quantity == null) continue;
+		const acres = acresOf(fields[event.fieldId]);
+		const fromTotal = d.quantity != null && acres ? Number(d.quantity) / acres : null;
+		const yieldPerAcre = d.yieldPerAcre != null ? Number(d.yieldPerAcre) : fromTotal;
+
+		if (yieldPerAcre == null) continue;
 
 		const year = event.season || (event.date ? parseDate(event.date).getFullYear() : null);
 
@@ -76,9 +81,9 @@ export const yieldDataByField = events => {
 
 		byField[event.fieldId].push({
 			year,
-			yieldPerAcre: Number(d.quantity), // total for the season; label updated in chart
+			yieldPerAcre: Number(yieldPerAcre.toFixed(1)),
 			crop: d.outputType || event.name || 'Harvest',
-			unit: d.unit || 'units',
+			unit: (d.yieldPerAcre != null && d.yieldUnit) || d.unit || 'units',
 		});
 	}
 
@@ -87,7 +92,7 @@ export const yieldDataByField = events => {
 	return byField;
 };
 
-// Returns { fieldId: [{year, inputCost, revenue}] }
+// Returns { fieldId: [{year, inputCost, revenue}] }: the cost is per acre, the revenue the whole field's
 export const economicsByField = events => {
 	const byField = {};
 
