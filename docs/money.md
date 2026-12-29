@@ -6,15 +6,15 @@
 
 ## Where the numbers come from
 
-| Number                | Comes from                                                         |
-| --------------------- | ------------------------------------------------------------------ |
-| Harvest sales         | the revenue on harvest events                                      |
-| Other income          | income recorded on a building or machine, and machines sold        |
-| Seed, inputs, tillage | the cost per acre on those events, times the field's acres         |
-| Maintenance           | the cost of work logged on machines                                |
-| Soil testing          | the lab cost on soil tests                                         |
-| Feeding               | the feed logged, times its cost, where the schedule names a supply |
-| Rent                  | your **I pay rent** leases                                         |
+| Number | Comes from |
+| --- | --- |
+| Harvest sales | the revenue on harvest events |
+| Other income | income recorded on a building or machine, and machines sold |
+| Seed, inputs, tillage | the cost per acre on those events, times the field's acres |
+| Maintenance | the cost of work logged on machines |
+| Soil testing | the lab cost on soil tests |
+| Feeding | the feed logged, times its cost, where the schedule names a supply |
+| Rent | your **I pay rent** leases: cash rent by the acre times the acres, in each year the lease runs |
 
 Choose the year at the top right: this one or either of the two before.
 
@@ -32,9 +32,8 @@ Insurance, electricity, storage rent: things that come around every month, quart
 
 ## Count these yourself
 
-Three things aren't counted the way you might expect:
+Two things aren't counted the way you might expect:
 
-- **Cash rent by the acre is counted as the bare rate.** A lease at $200 an acre adds $200 for the year, not $200 times the acres. Until that is fixed, add the rest yourself.
 - **Crop share isn't counted at all.** If the revenue you enter is the whole crop's, the landlord's share is still in it. Enter only your part if you want your own net.
 - **Loan payments aren't an expense here.** Loans count only against net worth.
 

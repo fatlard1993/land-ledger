@@ -21,6 +21,7 @@ import {
 	getEquipment,
 	getMaintenance,
 	getLoans,
+	getParcels,
 	getBudgetItems,
 	getSupplies,
 	getFeedingLogs,
@@ -31,7 +32,8 @@ import { annualAmount, FREQUENCIES } from '../Budget/BudgetItemDialog';
 import parseDetails from '../utils/parseDetails';
 import { formatDollar } from '../utils/format';
 import { PageView } from '../Layout';
-import { toSqm, convertArea } from '../geo';
+import { acresOf } from '../geo';
+import { rentInYear } from '../Leases/rent';
 import { economicsByField } from '../Charts/chartData';
 
 const formatMoney = n => {
@@ -261,6 +263,7 @@ export default class Financials extends AsyncView {
 			_feedingLogs: getFeedingLogs,
 			_feedingSchedules: getFeedingSchedules,
 			_leases: getLeases,
+			_parcels: getParcels,
 		};
 	}
 
@@ -351,7 +354,12 @@ export default class Financials extends AsyncView {
 
 		// Cash rent paid this year (tenant leases) — part of the operation's true expense
 		const tenantLeases = Object.values(this._leases?.body || {}).filter(l => l.role === 'tenant');
-		const totalRent = tenantLeases.reduce((s, l) => s + (Number(l.rateAmount) || 0), 0);
+		const rentFor = (lease, year) => {
+			const { [lease.entityType]: places } = { field: this._fields?.body, parcel: this._parcels?.body };
+
+			return rentInYear(lease, year, acresOf(places?.[lease.entityId]));
+		};
+		const totalRent = tenantLeases.reduce((s, l) => s + rentFor(l, yr), 0);
 
 		// Totals — only up through last month with data (not projected)
 		const totalRevenue = byMonth.slice(0, lastMonth + 1).reduce((s, m) => s + m.income, 0);
@@ -639,13 +647,10 @@ export default class Financials extends AsyncView {
 		}
 
 		// ── Cross-field comparison ────────────────────────────────────────────────
-		// Per-field rent: sum of tenant lease rateAmounts where entityId matches
-		const rentByField = {};
-		for (const l of tenantLeases) {
-			if (l.entityType === 'field' && l.entityId) {
-				rentByField[l.entityId] = (rentByField[l.entityId] || 0) + (Number(l.rateAmount) || 0);
-			}
-		}
+		const fieldRent = (fieldId, year) =>
+			tenantLeases
+				.filter(l => l.entityType === 'field' && l.entityId === fieldId)
+				.reduce((s, l) => s + rentFor(l, year), 0);
 
 		// Multi-year economics from events (all years, for YoY delta and season grid)
 		const allEvents = Object.values(this._events?.body || {});
@@ -661,9 +666,9 @@ export default class Financials extends AsyncView {
 
 				const revenue = forYear?.revenue || 0;
 				const costs = forYear ? forYear.inputCost * ac : 0;
-				const rent = rentByField[field.id] || 0;
+				const rent = fieldRent(field.id, yr);
 				const net = revenue - costs - rent;
-				const netPrior = forPrior ? forPrior.revenue - forPrior.inputCost * ac - rent : null;
+				const netPrior = forPrior ? forPrior.revenue - forPrior.inputCost * ac - fieldRent(field.id, yr - 1) : null;
 				const perAcre = ac > 0 ? net / ac : null;
 
 				return { field, ac, revenue, costs, rent, net, netPrior, perAcre };
@@ -721,17 +726,17 @@ export default class Financials extends AsyncView {
 		}
 
 		// ── Season-over-season matrix ─────────────────────────────────────────────
-		this._renderSeasonMatrix(econByField, rentByField, fieldList);
+		this._renderSeasonMatrix(econByField, fieldRent, fieldList);
 	}
 
 	// Acreage for a field id, normalised to acres. Returns 1 if unknown so cost-per-acre
 	// calculations degrade gracefully rather than dividing by zero.
 	_acreageFor(fieldId) {
 		const f = (this._fields?.body || {})[fieldId];
-		return f ? convertArea(toSqm(f.acreage, f.acreageUnit || 'ac'), 'ac') : 1;
+		return f ? acresOf(f) : 1;
 	}
 
-	_renderSeasonMatrix(econByField, rentByField, fieldList) {
+	_renderSeasonMatrix(econByField, fieldRent, fieldList) {
 		// Derive years from the economics data already in hand — no need to re-read events
 		const years = [
 			...new Set(
@@ -794,7 +799,6 @@ export default class Financials extends AsyncView {
 				.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
 				.map(field => {
 					const ac = this._acreageFor(field.id);
-					const rent = rentByField[field.id] || 0;
 					const fData = econByField[field.id] || [];
 
 					return {
@@ -803,7 +807,7 @@ export default class Financials extends AsyncView {
 							years.map(y => {
 								const d = fData.find(r => r.year === y);
 
-								return [y, d ? d.revenue - d.inputCost * ac - rent : null];
+								return [y, d ? d.revenue - d.inputCost * ac - fieldRent(field.id, y) : null];
 							}),
 						),
 					};

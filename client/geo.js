@@ -64,6 +64,9 @@ export const toSqm = (value, unit = 'ac') => {
 	}
 };
 
+// A field's or parcel's size in acres, whatever unit it is kept in: 0 when it has none
+export const acresOf = shape => convertArea(toSqm(shape?.acreage, shape?.acreageUnit || 'ac'), 'ac');
+
 // Ray-casting point-in-polygon using even-odd winding rule.
 // Correctly handles Polygon holes and MultiPolygon. GeoJSON coords are [lon, lat].
 export const pointInPolygon = (lat, lon, geometry) => {
