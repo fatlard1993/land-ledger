@@ -3,6 +3,7 @@
 import { parseDate, theme } from '@vanilla-bean/components';
 
 import { acresOf } from '../geo';
+import { costPerAcre } from '../utils/eventCosts';
 import parseDetails from '../utils/parseDetails';
 
 const { colors } = theme;
@@ -118,10 +119,7 @@ export const economicsByField = events => {
 		if (!byField[event.fieldId]) byField[event.fieldId] = {};
 		if (!byField[event.fieldId][year]) byField[event.fieldId][year] = { year, inputCost: 0, revenue: 0 };
 
-		if (event.category === 'input' && d.costPerAcre) byField[event.fieldId][year].inputCost += Number(d.costPerAcre);
-		if (event.category === 'crop' && d.seedCostPerAcre)
-			byField[event.fieldId][year].inputCost += Number(d.seedCostPerAcre);
-		if (event.category === 'tillage' && d.costPerAcre) byField[event.fieldId][year].inputCost += Number(d.costPerAcre);
+		byField[event.fieldId][year].inputCost += costPerAcre(event.category, d);
 		if (event.category === 'harvest' && d.revenue) byField[event.fieldId][year].revenue += Number(d.revenue);
 	}
 

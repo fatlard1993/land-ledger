@@ -29,6 +29,7 @@ import {
 	getLeases,
 } from '../api';
 import { annualAmount, FREQUENCIES } from '../Budget/BudgetItemDialog';
+import { costPerAcre } from '../utils/eventCosts';
 import parseDetails from '../utils/parseDetails';
 import { formatDollar } from '../utils/format';
 import { PageView } from '../Layout';
@@ -311,9 +312,7 @@ export default class Financials extends AsyncView {
 			// Expenses
 			const ac = this._acreageFor(e.fieldId);
 
-			if (e.category === 'input') byMonth[d.getMonth()].expense += (Number(eventDetails.costPerAcre) || 0) * ac;
-			if (e.category === 'crop') byMonth[d.getMonth()].expense += (Number(eventDetails.seedCostPerAcre) || 0) * ac;
-			if (e.category === 'tillage') byMonth[d.getMonth()].expense += (Number(eventDetails.costPerAcre) || 0) * ac;
+			byMonth[d.getMonth()].expense += costPerAcre(e.category, eventDetails) * ac;
 			if (e.category === 'soil_test') byMonth[d.getMonth()].expense += Number(eventDetails.labCost) || 0;
 		}
 
@@ -604,14 +603,15 @@ export default class Financials extends AsyncView {
 
 				const eventDetails = parseDetails(e.details);
 				const ac = this._acreageFor(e.fieldId);
-				const labels = { input: '🧪 Inputs', crop: '🌱 Seed', tillage: '🚜 Tillage', soil_test: '🔬 Soil testing' };
-				const costs = {
-					input: (Number(eventDetails.costPerAcre) || 0) * ac,
-					crop: (Number(eventDetails.seedCostPerAcre) || 0) * ac,
-					tillage: (Number(eventDetails.costPerAcre) || 0) * ac,
-					soil_test: Number(eventDetails.labCost) || 0,
+				const labels = {
+					input: '🧪 Inputs',
+					crop: '🌱 Seed',
+					cover_crop: '🌿 Cover crops',
+					tillage: '🚜 Tillage',
+					soil_test: '🔬 Soil testing',
 				};
-				const cost = costs[e.category] || 0;
+				const cost =
+					e.category === 'soil_test' ? Number(eventDetails.labCost) || 0 : costPerAcre(e.category, eventDetails) * ac;
 
 				if (cost > 0) expByType.set(labels[e.category] || e.category, (expByType.get(labels[e.category]) || 0) + cost);
 			}

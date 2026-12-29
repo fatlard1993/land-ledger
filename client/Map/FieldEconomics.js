@@ -2,6 +2,7 @@ import { Component, Elem, parseDate, SectionLabel, styled, theme } from '@vanill
 
 import { DetailRow } from '../Layout';
 import { acresOf } from '../geo';
+import { costPerAcre } from '../utils/eventCosts';
 import parseDetails from '../utils/parseDetails';
 import { formatDollar } from '../utils/format';
 
@@ -32,28 +33,21 @@ export function renderEconomics(field, events, container) {
 	const year = seasonYears[0] || currentYear;
 	const seasonEvents = events.filter(e => (e.season || parseDate(e.date)?.getFullYear()) === year);
 
-	const sumCostPerAcre = events =>
-		events.reduce((sum, e) => {
-			const costPerAc = Number(parseDetails(e.details).costPerAcre) || 0;
-			return sum + (acreage ? costPerAc * acreage : costPerAc);
-		}, 0);
+	const costOf = category =>
+		seasonEvents
+			.filter(e => e.category === category)
+			.reduce((sum, e) => sum + costPerAcre(category, parseDetails(e.details)) * (acreage || 1), 0);
 
-	const inputEvents = seasonEvents.filter(e => e.category === 'input');
-	const cropEvents = seasonEvents.filter(e => e.category === 'crop');
 	const harvestEvents = seasonEvents.filter(e => e.category === 'harvest');
-	const tillageEvents = seasonEvents.filter(e => e.category === 'tillage');
 	const soilTestEvents = seasonEvents.filter(e => e.category === 'soil_test');
 
-	const inputCost = sumCostPerAcre(inputEvents);
-	const tillageCost = sumCostPerAcre(tillageEvents);
+	const inputCost = costOf('input');
+	const tillageCost = costOf('tillage');
 	const soilTestCost = soilTestEvents.reduce((sum, e) => sum + (Number(parseDetails(e.details).labCost) || 0), 0);
-	const seedCost = cropEvents.reduce((sum, e) => {
-		const d = parseDetails(e.details);
-		const perAc = Number(d.seedCostPerAcre) || 0;
-		return sum + (acreage ? perAc * acreage : perAc);
-	}, 0);
+	const seedCost = costOf('crop');
+	const coverCost = costOf('cover_crop');
 
-	const totalCost = inputCost + tillageCost + soilTestCost + seedCost;
+	const totalCost = inputCost + tillageCost + soilTestCost + seedCost + coverCost;
 	const totalRevenue = harvestEvents.reduce((sum, e) => sum + (Number(parseDetails(e.details).revenue) || 0), 0);
 
 	if (!totalCost && !totalRevenue) return;
@@ -68,6 +62,8 @@ export function renderEconomics(field, events, container) {
 	if (inputCost) rows.push(['🧪 Inputs', `$${formatNum(inputCost)}${perAc(inputCost)}`, colors.light(colors.warning)]);
 	if (tillageCost)
 		rows.push(['🚜 Tillage', `$${formatNum(tillageCost)}${perAc(tillageCost)}`, colors.light(colors.warning)]);
+	if (coverCost)
+		rows.push(['🌿 Cover crop', `$${formatNum(coverCost)}${perAc(coverCost)}`, colors.light(colors.warning)]);
 	if (soilTestCost) rows.push(['🔬 Soil Tests', `$${formatNum(soilTestCost)}`, colors.light(colors.warning)]);
 	if (totalCost) rows.push(['Total Costs', `$${formatNum(totalCost)}${perAc(totalCost)}`, colors.light(colors.orange)]);
 	if (totalRevenue)

@@ -66,3 +66,20 @@ test('a season from before a lease began is not charged its rent', async () => {
 
 	expect(seasons).toBe('Creek Bottom$50.0k$30.0k');
 });
+
+test('a cover crop is an expense', async () => {
+	stored['/leases'] = {};
+	stored['/events'].c = {
+		id: 'c',
+		fieldId: 'f1',
+		category: 'cover_crop',
+		date: `${YEAR}-01-03`,
+		season: YEAR,
+		details: { seedCostPerAcre: 20, applicationCostPerAcre: 10 },
+	};
+
+	const [fields] = await rows();
+
+	expect(fields).toContain('$50.0k$3.0k—$47.0k$470');
+	expect(page.elem.textContent).toContain('Cover crops$3.0k');
+});

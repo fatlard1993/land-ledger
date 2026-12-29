@@ -10,7 +10,7 @@
 | --- | --- |
 | Harvest sales | the revenue on harvest events |
 | Other income | income recorded on a building or machine, and machines sold |
-| Seed, inputs, tillage | the cost per acre on those events, times the field's acres |
+| Seed, inputs, tillage, cover crops | the cost per acre on those events, times the field's acres |
 | Maintenance | the cost of work logged on machines |
 | Soil testing | the lab cost on soil tests |
 | Feeding | the feed logged, times its cost, where the schedule names a supply |

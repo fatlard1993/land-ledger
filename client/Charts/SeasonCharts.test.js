@@ -1,6 +1,6 @@
 import { describe, test, expect, spyOn } from 'bun:test';
 
-import { yieldDataByField } from './chartData.js';
+import { economicsByField, yieldDataByField } from './chartData.js';
 import SeasonCharts from './SeasonCharts.js';
 
 describe('SeasonCharts', () => {
@@ -68,6 +68,14 @@ describe('per-acre charts', () => {
 		expect(
 			yieldDataByField([harvest(2026, load), harvest(2026, load)], { f1: { acreage: 100 } }).f1[0].yieldPerAcre,
 		).toBe(200);
+	});
+
+	test("a cover crop's seed and seeding are costs of its season", () => {
+		const cover = { fieldId: 'f1', category: 'cover_crop', season: 2026, date: '2026-09-01' };
+
+		expect(
+			economicsByField([{ ...cover, details: { seedCostPerAcre: 20, applicationCostPerAcre: 12 } }]).f1[0].inputCost,
+		).toBe(32);
 	});
 
 	test('a field in hectares is counted in acres', () => {
