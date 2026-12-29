@@ -34,6 +34,12 @@ const CSV_SOURCES = {
 	breedingRecords: () => archiveDb.db.data.breedingRecords,
 };
 
+// The collections whose own routes ask for the financials role: exporting them asks for it too
+const FINANCIAL = ['revenue', 'loans', 'budgetItems'];
+
+const requireExport = (request, collection) =>
+	FINANCIAL.includes(collection) ? requireRole(request, ['admin', 'financials']) : null;
+
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 
 // RFC 4180 CSV cell escaping — handles nulls, objects (JSON-serialised), and quoting.
@@ -193,6 +199,9 @@ const exportRouter = async request => {
 
 		if (!source) return new Response(`Unknown collection: ${template.collection}`, { status: 400 });
 
+		const guard = requireExport(request, template.collection);
+		if (guard) return guard;
+
 		const csv = toCSVWithTemplate(Object.values(source()), template.mapping);
 		const slug = name
 			.toLowerCase()
@@ -219,6 +228,9 @@ const exportRouter = async request => {
 				status: 400,
 			});
 		}
+
+		const guard = requireExport(request, collection);
+		if (guard) return guard;
 
 		const csv = toCSV(Object.values(CSV_SOURCES[collection]()));
 		const filename = `land-ledger-${collection}-${today()}.csv`;

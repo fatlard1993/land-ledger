@@ -33,7 +33,7 @@ Then give each person an account of their own, with one or more of these roles:
 - **Financials**: the Financials page, with revenue, budgets and loans.
 - **Farmhand**: the daily work.
 
-A farmhand doesn't get the Financials page, but don't count on that to keep money private. Leases, prices on events, and some exports are still open to anyone signed in.
+A farmhand doesn't get the Financials page, but don't count on that to keep money private. They can't open or export revenue, budgets or loans, but leases and the prices on events are open to anyone signed in.
 
 ## Open it on another device
 

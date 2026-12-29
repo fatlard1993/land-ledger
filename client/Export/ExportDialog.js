@@ -1,5 +1,7 @@
 import { Dialog, Card, Component, Elem, Button, SectionLabel, styled, theme } from '@vanilla-bean/components';
 
+import { seesFinancials } from '../context';
+
 const { colors, space } = theme;
 
 const SECTION_STYLE = { margin: `${space.md} 0 ${space.sm}` };
@@ -37,6 +39,9 @@ const ExportRow = styled(
 		}
 	`,
 );
+
+// Templates of these save as money: the server gives them only to the financials role, as it does the exports marked so
+const FINANCIAL_TEMPLATES = ['revenue', 'loans', 'budgetItems'];
 
 const EXPORTS = [
 	{
@@ -103,6 +108,7 @@ const EXPORTS = [
 				sub: 'CSV — income records by type and source',
 				url: '/export/csv?collection=revenue',
 				ext: 'csv',
+				financial: true,
 			},
 			{
 				label: 'Incidents',
@@ -121,6 +127,7 @@ const EXPORTS = [
 				sub: 'CSV — income and expense budgets',
 				url: '/export/csv?collection=budgetItems',
 				ext: 'csv',
+				financial: true,
 			},
 			{
 				label: 'Application records',
@@ -138,6 +145,7 @@ const EXPORTS = [
 				sub: 'JSON — complete database, safe to restore from',
 				url: '/export/json',
 				ext: 'json',
+				financial: true,
 				accent: true,
 			},
 		],
@@ -202,7 +210,11 @@ export default class ExportDialog extends Dialog {
 			textContent: 'Files download instantly — no data leaves your machine.',
 		});
 
-		for (const { section, items } of EXPORTS) {
+		for (const { section, items: all } of EXPORTS) {
+			const items = all.filter(({ financial }) => !financial || seesFinancials());
+
+			if (!items.length) continue;
+
 			new SectionLabel({ appendTo: this.body, style: SECTION_STYLE, textContent: section });
 
 			const grid = new Component({
@@ -227,6 +239,8 @@ export default class ExportDialog extends Dialog {
 		} catch {
 			return;
 		}
+
+		templates = templates.filter(({ collection }) => !FINANCIAL_TEMPLATES.includes(collection) || seesFinancials());
 
 		if (!templates.length || !this.body.elem.isConnected) return;
 

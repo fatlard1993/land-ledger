@@ -1,6 +1,11 @@
-import { describe, test, expect } from 'bun:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, test, expect } from 'bun:test';
 
-import { esc, toCSV, toGeoJSON, toCSVWithTemplate } from './export.js';
+import archiveDb from '../database/archive';
+import settingsDb from '../database/settings';
+import exportRouter, { esc, toCSV, toGeoJSON, toCSVWithTemplate } from './export.js';
 
 // ── esc (CSV) ──────────────────────────────────────────────────────────────────
 
@@ -159,5 +164,53 @@ describe('toCSVWithTemplate', () => {
 		const nameIdx = header.indexOf('Field Name');
 
 		expect(row[nameIdx]).toBe('North');
+	});
+});
+
+describe('who may export', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'll-export-'));
+	const kept = archiveDb.db;
+	const statusFor = async (token, path) =>
+		(await exportRouter(new Request(`http://localhost${path}`, { headers: { authorization: `Bearer ${token}` } })))
+			.status;
+	const token = (name, roles) => ({
+		id: name,
+		roles,
+		tokenHash: new Bun.CryptoHasher('sha256').update(name).digest('hex'),
+	});
+
+	beforeAll(async () => {
+		archiveDb.db = { data: { revenue: {}, events: {} } };
+		await settingsDb.init({ path: join(dir, 'll-settings.json') });
+		await settingsDb.set('authEnabled', true);
+		await settingsDb.set('apiTokens', [token('hand', { farmhand: true }), token('books', { financials: true })]);
+		await settingsDb.set('importTemplates', [
+			{ name: 'Elevator', collection: 'revenue', mapping: {} },
+			{ name: 'Lab', collection: 'events', mapping: {} },
+		]);
+	});
+	afterAll(async () => {
+		archiveDb.db = kept;
+		await settingsDb.set('authEnabled', false);
+		rmSync(dir, { recursive: true, force: true });
+	});
+
+	test('the money is for those who may see it, straight or through a template', async () => {
+		const money = [
+			'/export/csv?collection=revenue',
+			'/export/csv?collection=loans',
+			'/export/csv?collection=budgetItems',
+			'/export/csv/template?name=Elevator',
+		];
+
+		for (const path of money) {
+			expect([path, await statusFor('hand', path)]).toEqual([path, 403]);
+			expect([path, await statusFor('books', path)]).toEqual([path, 200]);
+		}
+	});
+
+	test('a farmhand still exports the rest', async () => {
+		expect(await statusFor('hand', '/export/csv?collection=events')).toBe(200);
+		expect(await statusFor('hand', '/export/csv/template?name=Lab')).toBe(200);
 	});
 });
