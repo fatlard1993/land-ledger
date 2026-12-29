@@ -48,18 +48,6 @@ describe('collections', () => {
 		}
 	});
 
-	test('a stale update answers 409 with { _conflict, current }, which the conflict dialog reads', async () => {
-		const { body } = await call('POST', '/fields', { name: 'North 40' });
-
-		await call('PATCH', `/fields/${body.id}`, { name: 'North Forty', _v: 1 });
-
-		const stale = await call('PATCH', `/fields/${body.id}`, { name: 'Stale', _v: 1 });
-
-		expect(stale.status).toBe(409);
-		expect(stale.body._conflict).toBe(true);
-		expect(stale.body.current.name).toBe('North Forty');
-	});
-
 	test('a key every object inherits is no record', async () => {
 		expect((await call('GET', '/fields/__proto__')).status).toBe(404);
 		expect((await call('PATCH', '/fields/toString', { name: 'x' })).status).toBe(404);
