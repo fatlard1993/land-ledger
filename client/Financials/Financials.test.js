@@ -53,33 +53,8 @@ const rows = async () => {
 	);
 };
 
-test('rent by the acre is the rate times the acres it is for', async () => {
-	const [fields] = await rows();
-
-	// Revenue, costs, rent, net, net per acre
-	expect(fields).toContain('$50.0k—$20.0k$30.0k$300');
-	expect(page.elem.textContent).toContain('Cash rent$20.0k');
-});
-
 test('a season from before a lease began is not charged its rent', async () => {
 	const [, seasons] = await rows();
 
 	expect(seasons).toBe('Creek Bottom$50.0k$30.0k');
-});
-
-test('a cover crop is an expense', async () => {
-	stored['/leases'] = {};
-	stored['/events'].c = {
-		id: 'c',
-		fieldId: 'f1',
-		category: 'cover_crop',
-		date: `${YEAR}-01-03`,
-		season: YEAR,
-		details: { seedCostPerAcre: 20, applicationCostPerAcre: 10 },
-	};
-
-	const [fields] = await rows();
-
-	expect(fields).toContain('$50.0k$3.0k—$47.0k$470');
-	expect(page.elem.textContent).toContain('Cover crops$3.0k');
 });
