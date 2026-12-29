@@ -5,7 +5,7 @@
  * tablet or phone on the same network — browsers only allow service workers
  * on HTTPS origins (except localhost).
  *
- * Run once: bun run cert
+ * Run once: bun run cert, with the --database the app is run with if it isn't the default
  *
  * After running, restart the server. It will detect the cert and switch to
  * HTTPS automatically. On each device that accesses the app:
@@ -17,7 +17,20 @@ import os from 'os';
 import path from 'path';
 import { existsSync } from 'fs';
 
-const DB_PATH = path.join(os.homedir(), '.landLedger.json');
+import Argi from 'argi-cli';
+
+const { options } = new Argi({
+	options: {
+		database: {
+			type: 'string',
+			alias: 'd',
+			defaultValue: path.join(os.homedir(), '.landLedger.json'),
+			description: 'The database the app is run with; the certificate is written beside it',
+		},
+	},
+});
+
+const DB_PATH = options.database;
 const CERT_PATH = DB_PATH.replace('.json', '-cert.pem');
 const KEY_PATH = DB_PATH.replace('.json', '-key.pem');
 

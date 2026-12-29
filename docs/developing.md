@@ -21,7 +21,7 @@ bun dev --database /tmp/farm.json --port 7451
 | `--agAnalyticsKey`   | none                 | Ag-Analytics key, also `AG_ANALYTICS_KEY`               |
 | `--parcelServiceUrl` | none                 | county ArcGIS parcel service, also `PARCEL_SERVICE_URL` |
 
-`bun run cert` always writes beside the default database, whatever `--database` the app is run with.
+`bun run cert` takes the same `--database`, and writes the certificate beside it.
 
 ## The API
 
