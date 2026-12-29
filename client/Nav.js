@@ -43,8 +43,6 @@ export default class Nav extends BottomNav {
 			'hasIncidents',
 			'hasMaintenanceHistory',
 			'hasFeedingHistory',
-			'hasApplicationLogs',
-			'hasAnimals',
 			'currentUser',
 		].map(key => context.subscribe({ key, callback: rebuild }));
 
@@ -70,8 +68,6 @@ export default class Nav extends BottomNav {
 		const showIncidents = context.hasIncidents;
 		const showMaintenance = context.hasMaintenanceHistory;
 		const showFeeding = context.hasFeedingHistory;
-		const showApplications = context.hasApplicationLogs;
-		const showAnimals = context.hasAnimals;
 
 		const middle = [
 			...(showLeases ? [LEASES_ITEM] : []),
@@ -80,8 +76,9 @@ export default class Nav extends BottomNav {
 			...(showIncidents ? [INCIDENTS_ITEM] : []),
 			...(showMaintenance ? [MAINTENANCE_ITEM] : []),
 			...(showFeeding ? [FEEDING_ITEM] : []),
-			...(showApplications ? [APPLICATIONS_ITEM] : []),
-			...(showAnimals ? [ANIMALS_ITEM] : []),
+			// Always shown: on a computer, the menu is the only way to the first one of either
+			APPLICATIONS_ITEM,
+			ANIMALS_ITEM,
 		];
 
 		const items = [BASE_ITEMS[0], BASE_ITEMS[1], ...middle, BASE_ITEMS[2], BASE_ITEMS[3]];

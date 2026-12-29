@@ -25,7 +25,6 @@ import {
 	updateLoan,
 	deleteLoan,
 } from '../api';
-import context from '../context';
 import { PageView, RecordCard } from '../Layout';
 import { entityIcon } from '../utils/icons';
 
@@ -103,7 +102,6 @@ export default class Leases extends AsyncView {
 
 		if (result?.status === 'success' && collection?.body) {
 			collection.body[result.body.id] = result.body;
-			context.hasLeases = true;
 			this._renderList();
 		}
 
@@ -115,8 +113,6 @@ export default class Leases extends AsyncView {
 
 		const allLeases = Object.values(this.leases?.body || {});
 		const allLoans = Object.values(this.loans?.body || {});
-
-		context.hasLeases = allLeases.length > 0 || allLoans.length > 0;
 
 		if (!allLeases.length && !allLoans.length) {
 			new EmptyState({
@@ -190,8 +186,6 @@ export default class Leases extends AsyncView {
 						if (result?.status !== 'success') return result;
 
 						if (collection?.body) delete collection.body[lease.id];
-						context.hasLeases =
-							Object.keys(this.leases?.body || {}).length > 0 || Object.keys(this.loans?.body || {}).length > 0;
 						this._renderList();
 
 						return result;

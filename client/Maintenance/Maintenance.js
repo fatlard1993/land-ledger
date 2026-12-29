@@ -13,7 +13,6 @@ import {
 import AsyncView from '../AsyncView';
 
 import { getMaintenance, getEquipment, updateMaintenance, deleteMaintenance } from '../api';
-import context from '../context';
 import { PageView, RecordCard } from '../Layout';
 import { IconText } from '../statusIcons';
 import MaintenanceDialog, { WORK_TYPES } from '../Equipment/MaintenanceDialog';
@@ -78,8 +77,6 @@ export default class Maintenance extends AsyncView {
 			(a, b) => new Date(b.date || 0) - new Date(a.date || 0),
 		);
 
-		context.hasMaintenanceHistory = allRecords.length > 0;
-
 		if (!allRecords.length) {
 			new EmptyState({
 				appendTo: this.content,
@@ -134,7 +131,6 @@ export default class Maintenance extends AsyncView {
 						if (result?.status === 'error') return result;
 
 						if (this._maintenance?.body) delete this._maintenance.body[rec.id];
-						context.hasMaintenanceHistory = Object.keys(this._maintenance?.body || {}).length > 0;
 						this._renderList();
 					},
 				}),

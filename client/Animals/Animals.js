@@ -3,7 +3,6 @@ import { Button, Component, Elem, EmptyState, styled, Table, theme, Toolbar } fr
 import AsyncView from '../AsyncView';
 import { getAnimals, getFields } from '../api';
 import { PageView } from '../Layout';
-import context from '../context';
 
 import { ageLabel, speciesMeta, STATUS_COLORS } from './constants';
 import AnimalDialog from './AnimalDialog';
@@ -81,7 +80,6 @@ export default class Animals extends AsyncView {
 				new AnimalDialog({
 					onSave: result => {
 						if (result && this._animals?.body) this._animals.body[result.id] = result;
-						context.hasAnimals = true;
 						this._render();
 					},
 				}),
@@ -103,8 +101,6 @@ export default class Animals extends AsyncView {
 
 		const all = Object.values(this._animals?.body || {});
 		const fieldMap = this._fields?.body || {};
-
-		context.hasAnimals = all.length > 0;
 
 		if (!all.length) {
 			new EmptyState({
@@ -254,7 +250,6 @@ export default class Animals extends AsyncView {
 					this._animals.body[updated.id] = updated;
 				} else if (!updated && this._animals?.body) {
 					delete this._animals.body[animal.id];
-					context.hasAnimals = Object.keys(this._animals.body).length > 0;
 				}
 				this._render();
 			},

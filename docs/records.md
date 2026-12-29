@@ -2,7 +2,7 @@
 
 ## Application records
 
-A record of what was applied, where, how much, and by whom, for sprays and fertilizer. Add one on the Applications page, or from the phone with [Quick Log](phone.md#quick-log). If **Applications** isn't in the menu, [open it by its address](install.md#pages-the-menu-leaves-out).
+A record of what was applied, where, how much, and by whom, for sprays and fertilizer. Open **Applications** in the menu and press **+**, or use [Quick Log](phone.md#quick-log) on your phone.
 
 ![An application record: the date, field and acres, the product with its registration number and rate, the total worked out, the method, the target, the label's intervals, the applicator, and the wind and temperature](application.png)
 

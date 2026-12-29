@@ -15,7 +15,6 @@ import {
 import AsyncView from '../AsyncView';
 
 import { getFields, getLeases, getEvents, createField, updateField, deleteField } from '../api';
-import context from '../context';
 import { toSqm, convertArea, formatArea } from '../geo';
 import parseDetails from '../utils/parseDetails';
 import { eventEmoji } from '../Timeline/EventDialog';
@@ -313,8 +312,6 @@ export default class Fields extends AsyncView {
 	}
 
 	_onData() {
-		context.hasLeases = Object.keys(this.leases?.body || {}).length > 0;
-
 		const open = this._selectedField && this.fields?.body?.[this._selectedField.id];
 
 		if (open) {

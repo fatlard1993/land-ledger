@@ -26,7 +26,7 @@ Press **Report** under Incidents, in the panel of a machine, a building or a fie
 
 ## Supplies
 
-Seed, fuel, hay, fertilizer: what you have, what it cost, and which building it is in. Add them from a building's panel, or on the Supplies page. If that isn't in the menu, [open it by its address](install.md#pages-the-menu-leaves-out).
+Seed, fuel, hay, fertilizer: what you have, what it cost, and which building it is in. Add the first from a building's panel, and **Supplies** joins the menu.
 
 ![The Supplies page: rye seed, diesel, hay, lime, nitrogen and corn seed, each with its stock, unit cost and value](supplies.png)
 

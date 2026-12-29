@@ -3,7 +3,6 @@ import { Component, Elem, EmptyState, formatDate, SectionLabel, styled, Toolbar 
 import AsyncView from '../AsyncView';
 
 import { getIncidents, updateIncident, deleteIncident } from '../api';
-import context from '../context';
 import { PageView, RecordCard } from '../Layout';
 import { entityIcon } from '../utils/icons';
 import IncidentDialog, { incidentEmoji, severityMeta } from './IncidentDialog';
@@ -70,8 +69,6 @@ export default class Incidents extends AsyncView {
 
 		const all = Object.values(this.incidents?.body || {}).sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
-		context.hasIncidents = all.length > 0;
-
 		if (!all.length) {
 			new EmptyState({
 				appendTo: this.content,
@@ -120,7 +117,6 @@ export default class Incidents extends AsyncView {
 						if (result?.status === 'error') return result;
 
 						if (this.incidents?.body) delete this.incidents.body[incident.id];
-						context.hasIncidents = Object.keys(this.incidents?.body || {}).length > 0;
 						this._renderList();
 					},
 				}),

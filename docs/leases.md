@@ -1,6 +1,6 @@
 # Leases and loans
 
-One page holds the ground you rent, the things you rent out, and what you owe. Add one from the panel of the field, building or machine it is for, or on the page itself. If **Leases** isn't in the menu, open **Fields** first, or [go by its address](install.md#pages-the-menu-leaves-out).
+One page holds the ground you rent, the things you rent out, and what you owe. Add one from the panel of the field, building or machine it is for, and **Leases** joins the menu. After that you can add them on the page itself.
 
 ![The Leases page: two crop shares paid to landlords, a tractor rented out by the hour, and two loans](leases.png)
 

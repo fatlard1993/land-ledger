@@ -4,7 +4,6 @@ import AsyncView from '../AsyncView';
 
 import { getApplicationLogs, getFields } from '../api';
 import { PageView } from '../Layout';
-import context from '../context';
 import ExportDialog from '../Export/ExportDialog';
 
 import ApplicationLogDialog, { CATEGORIES } from './ApplicationLogDialog';
@@ -47,8 +46,6 @@ export default class ApplicationLogs extends AsyncView {
 		this.content.empty();
 
 		const all = Object.values(this._logs?.body || {}).sort((a, b) => new Date(b.date) - new Date(a.date));
-
-		context.hasApplicationLogs = all.length > 0;
 
 		if (!all.length) {
 			new EmptyState({
@@ -159,13 +156,11 @@ export default class ApplicationLogs extends AsyncView {
 			onSave: result => {
 				if (result && this._logs?.body) {
 					this._logs.body[result.id] = result;
-					context.hasApplicationLogs = true;
 				}
 				this._render();
 			},
 			onDelete: () => {
 				if (this._logs?.body && log) delete this._logs.body[log.id];
-				context.hasApplicationLogs = Object.keys(this._logs?.body || {}).length > 0;
 				this._render();
 			},
 		});

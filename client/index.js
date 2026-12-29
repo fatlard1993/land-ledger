@@ -12,6 +12,7 @@ import { mountLoginScreen } from './Login';
 import { mountQuickLogButton } from './QuickLog';
 import { getMe } from './api/auth';
 import context from './context';
+import { watchMenuRecords } from './menuRecords';
 import { wrapFetch, initLiveSync } from './liveSync';
 
 import '@vanilla-bean/components/app/reloadOnBuild';
@@ -55,4 +56,5 @@ if (me === null) {
 	mountWeatherAlerts();
 	mountQuickLogButton();
 	initLiveSync();
+	watchMenuRecords();
 }

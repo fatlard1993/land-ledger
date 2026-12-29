@@ -25,7 +25,6 @@ import {
 	deleteFeedingSchedule,
 	updateFeedingSchedule,
 } from '../api';
-import context from '../context';
 import { PageView, RecordCard } from '../Layout';
 import { feedIcon } from '../utils/icons';
 import FeedingScheduleDialog, { frequencyLabel } from '../Livestock/FeedingScheduleDialog';
@@ -128,8 +127,6 @@ export default class Feeding extends AsyncView {
 
 		const hasAny = allLogs.length > 0 || allSchedules.length > 0;
 
-		context.hasFeedingHistory = hasAny;
-
 		if (!hasAny) {
 			new EmptyState({
 				appendTo: this.content,
@@ -168,8 +165,6 @@ export default class Feeding extends AsyncView {
 								if (result?.status === 'error') return result;
 
 								if (this._schedules?.body) delete this._schedules.body[schedule.id];
-								context.hasFeedingHistory =
-									Object.keys(this._logs?.body || {}).length > 0 || Object.keys(this._schedules?.body || {}).length > 0;
 								this._renderList();
 							},
 						}),
@@ -266,8 +261,6 @@ export default class Feeding extends AsyncView {
 							}
 
 							if (this._logs?.body) delete this._logs.body[log.id];
-							context.hasFeedingHistory =
-								Object.keys(this._logs?.body || {}).length > 0 || Object.keys(this._schedules?.body || {}).length > 0;
 							this._renderList();
 
 							// Nothing points at a log, so putting its fields back under a new id restores it as it was

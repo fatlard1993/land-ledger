@@ -5,7 +5,7 @@ export const BottomNav = styled(
 	Component,
 	({ colors, media, safeArea }) => `
 		display: flex;
-		justify-content: space-around;
+		justify-content: flex-start;
 		align-items: center;
 		background-color: ${colors.surface};
 		border-top: 1px solid ${colors.border};
@@ -14,6 +14,8 @@ export const BottomNav = styled(
 		padding-bottom: ${safeArea.bottom};
 		flex-shrink: 0;
 		order: 1;
+		overflow: auto hidden;
+		scrollbar-width: none;
 
 		@media ${media.phone} {
 			/* Toasts stack above the bar while it runs along the bottom */
@@ -27,6 +29,7 @@ export const BottomNav = styled(
 			justify-content: flex-start;
 			width: calc(64px + ${safeArea.left});
 			height: 100%;
+			overflow: hidden auto;
 			border-top: none;
 			border-right: 1px solid ${colors.border};
 			order: -1;
@@ -41,7 +44,8 @@ const navItem = ({ colors, media, space }) => `
 	align-items: center;
 	justify-content: center;
 	gap: ${space.xs};
-	flex: 1;
+	/* A full farm's menu is wider than a phone: it scrolls, and the last one in view is cut off to show it does */
+	flex: 1 0 60px;
 	min-width: 0;
 	height: 100%;
 	padding: 0;

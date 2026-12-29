@@ -11,7 +11,7 @@ Plenty of farms need only herds. Give an animal its own record when you have to 
 
 ![A cow's record: her breed, tag and age, an antibiotic with the date its withdrawal ends, a vaccine, a confirmed pregnancy with its due date, and last year's calf](animal.png)
 
-Animals have a page of their own, and nothing on the menu leads there at first: [open it by its address](install.md#pages-the-menu-leaves-out), `/#/animals`, and press **+**. The tag is the only thing it must have, besides the species: cattle, sheep, goats, pigs, horses, poultry, alpacas, llamas, donkeys, rabbits or other. When one is sold or dies, change its status, and the record stays.
+Open **Animals** in the menu and press **+**. The tag is the only thing it must have, besides the species: cattle, sheep, goats, pigs, horses, poultry, alpacas, llamas, donkeys, rabbits or other. When one is sold or dies, change its status, and the record stays.
 
 ## Health and withdrawal
 

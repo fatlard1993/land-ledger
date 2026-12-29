@@ -21,21 +21,7 @@ When it finishes, open `http://localhost:7450`.
 3. Draw a field. [The map and your fields](map.md#draw-a-field) shows how.
 4. Press the field and add what is planted there.
 
-## Pages the menu leaves out
-
-The menu always has Map, Fields, Financials, To Do and Timeline. The other pages join it only after you have opened them, if there is something in them, and they drop out again when you reload the app. Until then, open them by address and bookmark the ones you use:
-
-| Page         | Address                                |
-| ------------ | -------------------------------------- |
-| Leases       | `http://localhost:7450/#/leases`       |
-| Supplies     | `http://localhost:7450/#/supplies`     |
-| Animals      | `http://localhost:7450/#/animals`      |
-| Feeding      | `http://localhost:7450/#/feeding`      |
-| Applications | `http://localhost:7450/#/applications` |
-| Maintenance  | `http://localhost:7450/#/maintenance`  |
-| Incidents    | `http://localhost:7450/#/incidents`    |
-
-On another device, put your computer's address in place of `localhost`. Opening **Fields** brings Leases into the menu too.
+The menu starts short. Leases, Supplies, Incidents, Maintenance and Feeding join it when you have something in them. Add the first of each from the panel of a field, building or machine. On a phone, slide the menu sideways to see the rest of it.
 
 ## Require a sign-in
 

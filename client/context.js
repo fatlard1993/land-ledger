@@ -6,8 +6,6 @@ const context = new Oxject({
 	hasIncidents: false,
 	hasMaintenanceHistory: false,
 	hasFeedingHistory: false,
-	hasApplicationLogs: false,
-	hasAnimals: false,
 	currentUser: null, // { id, name, roles } or null when auth disabled
 });
 

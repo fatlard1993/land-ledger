@@ -13,7 +13,6 @@ import {
 import AsyncView from '../AsyncView';
 
 import { getSupplies, getBuildings, createSupply, updateSupply, deleteSupply } from '../api';
-import context from '../context';
 import { PageView } from '../Layout';
 
 import TabularImportDialog from '../Import/TabularImportDialog';
@@ -71,7 +70,6 @@ export default class Supplies extends AsyncView {
 
 						if (result?.body && this.supplies?.body) {
 							this.supplies.body[result.body.id] = result.body;
-							context.hasSupplies = true;
 							this._renderList();
 						}
 					},
@@ -178,7 +176,6 @@ export default class Supplies extends AsyncView {
 								if (result?.status === 'error') return result;
 
 								if (this.supplies?.body) delete this.supplies.body[supply.id];
-								context.hasSupplies = Object.keys(this.supplies?.body || {}).length > 0;
 								this._renderList();
 							},
 						}),
