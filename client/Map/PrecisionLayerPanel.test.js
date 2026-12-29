@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test';
 import { Component } from '@vanilla-bean/components';
 
 import { getPrecisionLayers } from '../api/precisionLayers';
-import { renderPrecisionLayersSection } from './PrecisionLayerPanel.js';
+import { renderPrecisionLayer, renderPrecisionLayersSection } from './PrecisionLayerPanel.js';
 
 // Retries an assertion until it holds, or fails with its last error once the time is up
 const waitFor = async (assertion, { timeout = 1000 } = {}) => {
@@ -108,4 +108,25 @@ describe('the data layers section', () => {
 		expect(container.elem.querySelector('button[title="Delete layer"]')).toBeNull();
 		expect(container.elem.textContent).not.toContain('No layers');
 	});
+});
+
+test("a layer's points share one canvas: a canvas for each ran the page out of memory", () => {
+	const drawnOn = [];
+	const marker = { bindTooltip: () => marker, addTo: () => marker };
+	const leaflet = {
+		canvas: () => ({}),
+		circleMarker: (_, { renderer }) => {
+			drawnOn.push(renderer);
+
+			return marker;
+		},
+	};
+	const points = [150, 180, 210].map(value => ({ lat: 40, lng: -98, value }));
+
+	renderPrecisionLayer({ points, stats: { min: 150, max: 210 }, valueUnit: 'bu/ac' }, leaflet, {
+		clearLayers() {},
+	});
+
+	expect(drawnOn).toHaveLength(3);
+	expect(new Set(drawnOn).size).toBe(1);
 });

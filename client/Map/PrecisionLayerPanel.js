@@ -32,6 +32,8 @@ export function renderPrecisionLayer(layer, L, layerGroup) {
 	if (!layer?.points?.length) return;
 
 	const { min, max } = layer.stats;
+	// One canvas for the whole layer: one for each point runs the page out of memory
+	const renderer = L.canvas();
 
 	for (const pt of layer.points) {
 		L.circleMarker([pt.lat, pt.lng], {
@@ -39,7 +41,7 @@ export function renderPrecisionLayer(layer, L, layerGroup) {
 			color: 'transparent',
 			fillColor: valueToColor(pt.value, min, max),
 			fillOpacity: 0.85,
-			renderer: L.canvas(), // canvas for performance with thousands of points
+			renderer,
 		})
 			.bindTooltip(`${pt.value.toFixed(2)} ${layer.valueUnit}`, { sticky: true })
 			.addTo(layerGroup);
