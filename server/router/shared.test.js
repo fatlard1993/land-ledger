@@ -142,6 +142,16 @@ describe('buildHtml', () => {
 		expect(html).not.toContain('<img');
 	});
 
+	test('gives a field kept in hectares in acres', () => {
+		const html = buildHtml(
+			{ ...share, collections: ['events'] },
+			{ events: [{ fieldId: 'f1', date: '2024-01-01' }] },
+			{ f1: { name: 'Creek', acreage: 40.47, acreageUnit: 'ha' } },
+		);
+
+		expect(html).toContain('100.0 acres');
+	});
+
 	test('shows a fallback message when no collections produce records', () => {
 		const html = buildHtml(share, {}, {});
 		expect(html).toContain('No records');

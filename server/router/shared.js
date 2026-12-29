@@ -7,6 +7,7 @@ import settingsDb from '../database/settings';
 import { collectionDBs } from '../database/database';
 import archiveDb from '../database/archive';
 import { toDateOnly } from '../utils/dates';
+import { acresOf } from '../../client/geo';
 
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -185,7 +186,7 @@ export function buildHtml(share, data, fieldMap) {
 			if (field) {
 				const tenureLabel = { own: 'Owned', rent: 'Rented' }[field.tenure] ?? '';
 				sections += `<p style="font-size:13px;color:#555;margin:0 0 8px">
-					${field.acreage ? `<strong>${Number(field.acreage).toFixed(1)} acres</strong> · ` : ''}
+					${field.acreage ? `<strong>${acresOf(field).toFixed(1)} acres</strong> · ` : ''}
 					${tenureLabel}
 					${field.county ? ` · ${escHtml(field.county)}, ${escHtml(field.state)}` : ''}
 				</p>`;
