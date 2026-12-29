@@ -22,7 +22,7 @@ To hand the records over as a spreadsheet, press export on the Applications page
 
 ## Share a report
 
-An inspector, a lender or an agronomist often wants to see the records, not the app. In **Admin**, under **Shared Access Links**, press **Create link**. Choose whom it is for, the dates it covers, and when it stops working. Copy the link right then: it isn't shown again.
+An inspector, a lender or an agronomist often wants to see the records, not the app. In **Admin**, under **Shared Access Links**, press **Create link**. Choose whom it is for, the dates it covers, and when it stops working. **Copy link** beside it copies it again whenever you need it.
 
 ![A shared report as its reader sees it: farm records for 2026, with a table of applications and then each field's events](report.png)
 

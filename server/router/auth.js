@@ -319,6 +319,9 @@ const authRouter = async (request, server) => {
 	if (requestMatch('GET', '/auth/shares', request)) return handleListShares(request);
 	if (requestMatch('POST', '/auth/shares', request)) return handleCreateShare(request);
 
+	const shareMatch = requestMatch('GET', '/auth/shares/:id', request);
+	if (shareMatch) return handleReadShare(request, shareMatch.id);
+
 	const revokeShareMatch = requestMatch('DELETE', '/auth/shares/:id', request);
 	if (revokeShareMatch) return handleRevokeShare(request, revokeShareMatch.id);
 };
@@ -333,6 +336,16 @@ const handleListShares = request => {
 
 	const shares = settingsDb.get('shareTokens') ?? [];
 	return Response.json(shares.map(({ token: _, ...safe }) => safe));
+};
+
+// One link with its token, to copy it again. The list leaves the tokens out: they are sent only when one is asked for.
+const handleReadShare = (request, id) => {
+	const guard = requireRole(request, ['admin']);
+	if (guard) return guard;
+
+	const share = (settingsDb.get('shareTokens') ?? []).find(each => each.id === id);
+
+	return share ? Response.json(share) : new Response(null, { status: 404 });
 };
 
 const handleCreateShare = async request => {
@@ -370,7 +383,6 @@ const handleCreateShare = async request => {
 	const existing = settingsDb.get('shareTokens') ?? [];
 	await settingsDb.set('shareTokens', [...existing, record]);
 
-	// Return the full token ONCE — it is never returned again after this
 	return Response.json(
 		{ id, name, purpose: record.purpose, token, tokenPrefix: record.tokenPrefix, createdAt: record.createdAt },
 		{ status: 201 },

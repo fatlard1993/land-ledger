@@ -234,21 +234,30 @@ export async function renderShareLinksSection(container, { onRefresh }) {
 			size: 'small',
 			appendTo: row,
 			onPointerPress: async () => {
-				// /auth/shares returns safe records without full token — re-fetch to get it
-				const full = await fetch('/auth/shares')
-					.then(r => r.json())
-					.then(list => list.find(x => x.id === s.id)?.token)
-					.catch(() => null);
-				if (full) {
-					if (!(await copyToClipboard(`${window.location.origin}/shared/${full}`))) return;
+				const res = await fetch(`/auth/shares/${s.id}`).catch(() => null);
 
-					copyBtn.options.icon = 'check';
-					copyBtn.elem.textContent = 'Copied';
-					setTimeout(() => {
-						copyBtn.options.icon = undefined;
-						copyBtn.elem.textContent = 'Copy link';
-					}, 2000);
+				if (!res?.ok) {
+					new Notify({
+						intent: 'danger',
+						content: `Couldn't read the share link: ${res ? res.statusText || `status ${res.status}` : 'no connection'}`,
+					});
+					return;
 				}
+
+				const url = `${window.location.origin}/shared/${(await res.json()).token}`;
+
+				// A browser that won't copy still shows it, to copy by hand
+				if (!(await copyToClipboard(url))) {
+					new Notify({ content: url, timeout: 0 });
+					return;
+				}
+
+				copyBtn.options.icon = 'check';
+				copyBtn.elem.textContent = 'Copied';
+				setTimeout(() => {
+					copyBtn.options.icon = undefined;
+					copyBtn.elem.textContent = 'Copy link';
+				}, 2000);
 			},
 		});
 
