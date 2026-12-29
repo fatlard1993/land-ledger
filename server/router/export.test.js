@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, test, expect } from 'bun:test';
 
 import archiveDb from '../database/archive';
 import settingsDb from '../database/settings';
+import tabularImportRouter from './tabularImport.js';
 import exportRouter, { esc, toCSV, toGeoJSON, toCSVWithTemplate } from './export.js';
 
 // ── esc (CSV) ──────────────────────────────────────────────────────────────────
@@ -212,5 +213,17 @@ describe('who may export', () => {
 	test('a farmhand still exports the rest', async () => {
 		expect(await statusFor('hand', '/export/csv?collection=events')).toBe(200);
 		expect(await statusFor('hand', '/export/csv/template?name=Lab')).toBe(200);
+	});
+
+	test('nor does a farmhand import into it', async () => {
+		const response = await tabularImportRouter(
+			new Request('http://localhost/import/tabular/apply', {
+				method: 'POST',
+				headers: { authorization: 'Bearer hand' },
+				body: JSON.stringify({ collection: 'revenue', rows: [], mapping: {} }),
+			}),
+		);
+
+		expect(response.status).toBe(403);
 	});
 });

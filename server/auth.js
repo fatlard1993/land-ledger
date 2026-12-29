@@ -159,3 +159,9 @@ export function requireRole(request, roles = []) {
 
 	return null;
 }
+
+// The collections whose own routes ask for the financials role: exporting them or importing into them asks for it too
+const FINANCIAL = ['revenue', 'loans', 'budgetItems'];
+
+export const requireCollection = (request, collection) =>
+	FINANCIAL.includes(collection) ? requireRole(request, ['admin', 'financials']) : null;

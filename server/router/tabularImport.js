@@ -2,6 +2,7 @@ import { requestMatch } from '@vanilla-bean/components/app';
 
 import parseCSV from '../utils/parseCSV';
 import { MAX_FILE_BYTES, MAX_IMPORT_ROWS } from '../utils/limitBody.js';
+import { requireCollection } from '../auth';
 import settingsDb from '../database/settings';
 import events from '../database/events';
 import supplies from '../database/supplies';
@@ -89,6 +90,9 @@ const tabularImportRouter = async request => {
 		const { collection, rows, mapping, defaults = {} } = body;
 
 		if (!COLLECTIONS[collection]) return new Response(`Unknown collection: ${collection}`, { status: 400 });
+		const guard = requireCollection(request, collection);
+		if (guard) return guard;
+
 		if (!Array.isArray(rows)) return new Response('rows must be an array', { status: 400 });
 		if (rows.length > MAX_IMPORT_ROWS) return new Response(`Too many rows (max ${MAX_IMPORT_ROWS})`, { status: 413 });
 		if (!mapping || typeof mapping !== 'object') return new Response('mapping must be an object', { status: 400 });

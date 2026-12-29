@@ -21,6 +21,7 @@ import {
 	saveImportTemplate,
 	deleteImportTemplate,
 } from '../api/tabularImport';
+import { seesFinancials } from '../context';
 
 const { colors, space } = theme;
 
@@ -177,7 +178,7 @@ export default class TabularImportDialog extends Dialog {
 		new Intro({
 			appendTo: this.body,
 			textContent:
-				"Import a CSV or JSON file into any collection. Columns you don't map go into free-form Properties — nothing is discarded.",
+				"Import a CSV or JSON file of events, supplies, revenue or maintenance. Columns you don't map are kept, under Properties.",
 		});
 
 		const dropZone = new DropZone({ appendTo: this.body });
@@ -325,7 +326,9 @@ export default class TabularImportDialog extends Dialog {
 					key: 'collection',
 					label: 'Import into',
 					InputComponent: Select,
-					options: Object.entries(COLLECTIONS).map(([key, { label }]) => ({ value: key, label })),
+					options: Object.entries(COLLECTIONS)
+						.filter(([key]) => key !== 'revenue' || seesFinancials())
+						.map(([key, { label }]) => ({ value: key, label })),
 					// Another collection maps the columns to its own fields
 					onChange: ({ value }) => {
 						this._collection = value;

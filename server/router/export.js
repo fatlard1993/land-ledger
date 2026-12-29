@@ -3,7 +3,7 @@ import { requestMatch } from '@vanilla-bean/components/app';
 import { collectionDBs } from '../database/database';
 import archiveDb from '../database/archive';
 import settingsDb from '../database/settings';
-import { requireRole } from '../auth';
+import { requireCollection, requireRole } from '../auth';
 import { toDateOnly } from '../utils/dates';
 
 // ── Collections available for each format ──────────────────────────────────────
@@ -33,12 +33,6 @@ const CSV_SOURCES = {
 	healthRecords: () => archiveDb.db.data.healthRecords,
 	breedingRecords: () => archiveDb.db.data.breedingRecords,
 };
-
-// The collections whose own routes ask for the financials role: exporting them asks for it too
-const FINANCIAL = ['revenue', 'loans', 'budgetItems'];
-
-const requireExport = (request, collection) =>
-	FINANCIAL.includes(collection) ? requireRole(request, ['admin', 'financials']) : null;
 
 // ── Shared helpers ─────────────────────────────────────────────────────────────
 
@@ -199,7 +193,7 @@ const exportRouter = async request => {
 
 		if (!source) return new Response(`Unknown collection: ${template.collection}`, { status: 400 });
 
-		const guard = requireExport(request, template.collection);
+		const guard = requireCollection(request, template.collection);
 		if (guard) return guard;
 
 		const csv = toCSVWithTemplate(Object.values(source()), template.mapping);
@@ -229,7 +223,7 @@ const exportRouter = async request => {
 			});
 		}
 
-		const guard = requireExport(request, collection);
+		const guard = requireCollection(request, collection);
 		if (guard) return guard;
 
 		const csv = toCSV(Object.values(CSV_SOURCES[collection]()));
