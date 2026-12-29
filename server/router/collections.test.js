@@ -96,7 +96,31 @@ describe('derived fields', () => {
 		expect(withExpectedDueDate({ breedingDate: '2025-05-01', expectedDueDate: '2025-12-25' }).expectedDueDate).toBe(
 			'2025-12-25',
 		);
-		expect(withExpectedDueDate({ breedingDate: '2025-05-01' }).expectedDueDate).toBe('2025-09-28');
+		expect(withExpectedDueDate({ breedingDate: '2025-05-01' }).expectedDueDate).toBeFalsy();
+	});
+
+	test("a rabbit's is 31 days, and a species without a known term gets no date", async () => {
+		const due = async species => {
+			const dam = (await call('POST', '/animals', { name: 'Dam', species })).body;
+
+			return (await call('POST', '/breeding-records', { damId: dam.id, breedingDate: '2025-05-01' })).body
+				.expectedDueDate;
+		};
+
+		expect(await due('rabbit')).toBe('2025-06-01');
+		expect(await due('duck')).toBeFalsy();
+	});
+
+	test('due dates saved for rabbits at 150 days are made 31 on startup; one someone typed is left', async () => {
+		const dam = (await call('POST', '/animals', { name: 'Thistle', species: 'rabbit' })).body;
+		const record = async expectedDueDate =>
+			(await call('POST', '/breeding-records', { damId: dam.id, breedingDate: '2025-05-01', expectedDueDate })).body.id;
+		const [wrong, typed] = [await record('2025-09-28'), await record('2025-06-03')];
+
+		await runMigrations();
+
+		expect((await call('GET', `/breeding-records/${wrong}`)).body.expectedDueDate).toBe('2025-06-01');
+		expect((await call('GET', `/breeding-records/${typed}`)).body.expectedDueDate).toBe('2025-06-03');
 	});
 
 	test('a withdrawal date follows from the date and the withdrawal days, and clears without them', async () => {

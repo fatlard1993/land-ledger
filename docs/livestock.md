@@ -19,7 +19,7 @@ Add a vaccination, treatment, observation or injury, with the drug, the dose and
 
 ## Breeding
 
-Record the date and the sire on a female, and the due date is worked out from the species' usual term: 283 days for cattle, 147 for sheep, 150 for goats, 114 for pigs and 340 for horses. Type your own if your vet gave you one. For rabbits, always type your own: the app saves a date that is much too late.
+Record the date and the sire on a female, and the due date is worked out from the species' usual term: 283 days for cattle, 147 for sheep, 150 for goats, 114 for pigs and 340 for horses and 31 for rabbits. Type your own if your vet gave you one.
 
 Expected births show on the To Do page three weeks ahead. Afterward, enter the date, how many were born, and how many lived.
 

@@ -23,28 +23,17 @@ import {
 	supplies,
 } from '../database';
 import { addDays } from '../utils/dates';
+import { GESTATION } from '../../client/Animals/gestation';
 
-// Gestation in days by species — used to compute expectedDueDate
-const GESTATION = {
-	cattle: 283,
-	sheep: 147,
-	goat: 150,
-	pig: 114,
-	horse: 340,
-	alpaca: 345,
-	llama: 345,
-	donkey: 365,
-};
-
-// A breeding date without a due date gets one, from the dam's species
+// A breeding date without a due date gets one, from the dam's species where it has a usual term
 export const withExpectedDueDate = body => {
 	const data = { ...body };
 
 	if (data.breedingDate && !data.expectedDueDate) {
 		const dam = data.damId ? animals.read({ id: data.damId }) : null;
-		const days = (dam?.species ? GESTATION[dam.species.toLowerCase()] : null) ?? 150; // default ~goat
+		const days = GESTATION[dam?.species?.toLowerCase()];
 
-		data.expectedDueDate = addDays(data.breedingDate, days);
+		if (days) data.expectedDueDate = addDays(data.breedingDate, days);
 	}
 
 	return data;

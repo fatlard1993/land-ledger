@@ -4,7 +4,8 @@ import { createBreedingRecord, updateBreedingRecord, deleteBreedingRecord } from
 import { watchFormConflicts } from '../utils/watchFormConflicts.js';
 import { stayOpenFor } from '../utils/stayOpenFor';
 import { toDateOnly } from '../utils/dates';
-import { animalLabel, speciesMeta } from './constants';
+import { animalLabel } from './constants';
+import { GESTATION } from './gestation';
 
 const { colors, space } = theme;
 
@@ -15,7 +16,7 @@ export default class BreedingDialog extends FormDialog {
 		const isNew = !options.record;
 		const rec = options.record || {};
 		const dam = options.dam; // animal object for the dam
-		const gestation = speciesMeta(dam?.species)?.gestation;
+		const gestation = GESTATION[dam?.species];
 
 		super({
 			header: isNew ? `Add Breeding Record — ${animalLabel(dam)}` : 'Edit Breeding Record',

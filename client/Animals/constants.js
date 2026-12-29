@@ -3,19 +3,19 @@ import { parseDate, theme } from '@vanilla-bean/components';
 const { colors } = theme;
 
 export const SPECIES = [
-	{ value: 'cattle', label: 'Cattle', icon: '🐄', gestation: 283 },
-	{ value: 'sheep', label: 'Sheep', icon: '🐑', gestation: 147 },
-	{ value: 'goat', label: 'Goat', icon: '🐐', gestation: 150 },
-	{ value: 'pig', label: 'Pig', icon: '🐷', gestation: 114 },
-	{ value: 'horse', label: 'Horse', icon: '🐴', gestation: 340 },
-	{ value: 'chicken', label: 'Chicken', icon: '🐔', gestation: null },
-	{ value: 'turkey', label: 'Turkey', icon: '🦃', gestation: null },
-	{ value: 'duck', label: 'Duck', icon: '🦆', gestation: null },
-	{ value: 'alpaca', label: 'Alpaca', icon: '🦙', gestation: 345 },
-	{ value: 'llama', label: 'Llama', icon: '🦙', gestation: 345 },
-	{ value: 'donkey', label: 'Donkey', icon: '🫏', gestation: 365 },
-	{ value: 'rabbit', label: 'Rabbit', icon: '🐰', gestation: 31 },
-	{ value: 'other', label: 'Other', icon: '🐾', gestation: null },
+	{ value: 'cattle', label: 'Cattle', icon: '🐄' },
+	{ value: 'sheep', label: 'Sheep', icon: '🐑' },
+	{ value: 'goat', label: 'Goat', icon: '🐐' },
+	{ value: 'pig', label: 'Pig', icon: '🐷' },
+	{ value: 'horse', label: 'Horse', icon: '🐴' },
+	{ value: 'chicken', label: 'Chicken', icon: '🐔' },
+	{ value: 'turkey', label: 'Turkey', icon: '🦃' },
+	{ value: 'duck', label: 'Duck', icon: '🦆' },
+	{ value: 'alpaca', label: 'Alpaca', icon: '🦙' },
+	{ value: 'llama', label: 'Llama', icon: '🦙' },
+	{ value: 'donkey', label: 'Donkey', icon: '🫏' },
+	{ value: 'rabbit', label: 'Rabbit', icon: '🐰' },
+	{ value: 'other', label: 'Other', icon: '🐾' },
 ];
 
 export const speciesMeta = val => SPECIES.find(s => s.value === val) || SPECIES.at(-1);
