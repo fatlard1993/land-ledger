@@ -28,7 +28,8 @@
 		"service:status": "vbc-service status",
 		"service:logs": "vbc-service logs",
 		"build:dev": "bun run build && bun run service:reload",
-		"cert": "bun scripts/generate-cert.js"
+		"cert": "bun scripts/generate-cert.js",
+		"screenshots": "bun run build && bun scripts/screenshots.js"
 	},
 	"dependencies": {
 		"@geoman-io/leaflet-geoman-free": "^2.20.6",
@@ -65,6 +66,7 @@
 		"eslint-plugin-write-good-comments": "^0.2.0",
 		"globals": "^17.14.0",
 		"happy-dom": "^21.0.4",
-		"prettier": "3.10.1"
+		"prettier": "3.10.1",
+		"puppeteer-core": "^25.17.0"
 	}
 }

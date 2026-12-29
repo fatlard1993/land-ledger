@@ -262,6 +262,11 @@ module.exports = {
 		'Updaters',
 		'Vals',
 		'pts',
+		'Waterhemp',
+		'Foliar',
+		'Burndown',
+		'pageerror',
+		'resizes',
 		'qts', // unit abbreviations: pints, quarts
 	],
 };
