@@ -1,5 +1,6 @@
 import { describe, test, expect, spyOn } from 'bun:test';
 
+import { yieldDataByField } from './chartData.js';
 import SeasonCharts from './SeasonCharts.js';
 
 describe('SeasonCharts', () => {
@@ -48,6 +49,25 @@ describe('per-acre charts', () => {
 		const { Revenue, 'Input cost': cost, 'Net P/L': net } = drawn({ id: 'f1', acreage: 100 });
 
 		expect([Revenue[0], cost[0], net[0]]).toEqual([900, 150, 750]);
+	});
+
+	test("a season's cuttings of one crop add up", () => {
+		const cut = tons => harvest(2026, { outputType: 'Hay', quantity: tons, unit: 'ton' });
+		const field = { f1: { id: 'f1', acreage: 100 } };
+		const straw = harvest(2026, { outputType: 'Straw', quantity: 900, unit: 'bale' });
+
+		expect(yieldDataByField([cut(200), cut(150), straw], field).f1).toEqual([
+			{ year: 2026, yieldPerAcre: 3.5, crop: 'Hay', unit: 'ton' },
+			{ year: 2026, yieldPerAcre: 9, crop: 'Straw', unit: 'bale' },
+		]);
+	});
+
+	test('two loads off one field, each with the yield typed, are one yield', () => {
+		const load = { outputType: 'Corn', quantity: 10_000, unit: 'bu', yieldPerAcre: 200, yieldUnit: 'bu' };
+
+		expect(
+			yieldDataByField([harvest(2026, load), harvest(2026, load)], { f1: { acreage: 100 } }).f1[0].yieldPerAcre,
+		).toBe(200);
 	});
 
 	test('a field in hectares is counted in acres', () => {

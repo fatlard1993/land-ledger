@@ -29,7 +29,7 @@ Press **Insights** at the top of the Timeline. With two or more seasons of soil 
 
 ![Insights: organic matter, soil respiration and yield per acre over five seasons, a line for each field](insights.png)
 
-The yield chart is per acre. It uses the yield you typed, or the total harvest over the field's acres, so a harvest needs one or the other to show.
+The yield chart is per acre. It uses the yield you typed, or the total harvest over the field's acres, so a harvest needs one or the other to show. Several cuttings of hay in a season are added up.
 
 ## Run a trial
 

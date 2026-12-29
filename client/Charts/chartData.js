@@ -57,8 +57,9 @@ export const soilDataByField = events => {
 	return byField;
 };
 
-// Returns { fieldId: [{year, yieldPerAcre, crop, unit}] } from harvests: the yield as typed, or the total over the field's
-// acres. A harvest with neither is left out rather than drawn as a whole-field total.
+// Returns { fieldId: [{year, yieldPerAcre, crop, unit}] } from harvests, one for each crop a season. A crop taken off in
+// parts or cuttings is their total over the field's acres. One without its totals, or on a field without acres, is the
+// yields as typed, added up. With neither it is left out rather than drawn as a whole-field total.
 export const yieldDataByField = (events, fields) => {
 	const byField = {};
 
@@ -66,30 +67,42 @@ export const yieldDataByField = (events, fields) => {
 		if (event.category !== 'harvest') continue;
 
 		const d = parseDetails(event.details);
-
-		const acres = acresOf(fields[event.fieldId]);
-		const fromTotal = d.quantity != null && acres ? Number(d.quantity) / acres : null;
-		const yieldPerAcre = d.yieldPerAcre != null ? Number(d.yieldPerAcre) : fromTotal;
-
-		if (yieldPerAcre == null) continue;
-
 		const year = event.season || (event.date ? parseDate(event.date).getFullYear() : null);
 
-		if (!year) continue;
+		if (!year || (d.quantity == null && d.yieldPerAcre == null)) continue;
 
-		if (!byField[event.fieldId]) byField[event.fieldId] = [];
+		const crop = d.outputType || event.name || 'Harvest';
 
-		byField[event.fieldId].push({
-			year,
-			yieldPerAcre: Number(yieldPerAcre.toFixed(1)),
-			crop: d.outputType || event.name || 'Harvest',
-			unit: (d.yieldPerAcre != null && d.yieldUnit) || d.unit || 'units',
-		});
+		((byField[event.fieldId] ??= {})[`${year} ${crop}`] ??= { year, crop, parts: [] }).parts.push(d);
 	}
 
-	for (const id of Object.keys(byField)) byField[id].sort((a, b) => a.year - b.year);
+	const sum = (parts, key) => parts.reduce((total, part) => total + Number(part[key] ?? 0), 0);
+	const yieldOf = (parts, acres) => {
+		const typed = parts.every(({ yieldPerAcre }) => yieldPerAcre != null);
+		const hasTotals = acres && parts.every(({ quantity }) => quantity != null);
 
-	return byField;
+		if (typed && (parts.length === 1 || !hasTotals))
+			return { yieldPerAcre: sum(parts, 'yieldPerAcre'), unit: parts[0].yieldUnit || parts[0].unit };
+		if (hasTotals) return { yieldPerAcre: sum(parts, 'quantity') / acres, unit: parts[0].unit };
+
+		return null;
+	};
+
+	return Object.fromEntries(
+		Object.entries(byField).map(([fieldId, crops]) => [
+			fieldId,
+			Object.values(crops)
+				.map(({ year, crop, parts }) => {
+					const found = yieldOf(parts, acresOf(fields[fieldId]));
+
+					return (
+						found && { year, yieldPerAcre: Number(found.yieldPerAcre.toFixed(1)), crop, unit: found.unit || 'units' }
+					);
+				})
+				.filter(Boolean)
+				.sort((a, b) => a.year - b.year),
+		]),
+	);
 };
 
 // Returns { fieldId: [{year, inputCost, revenue}] }: the cost is per acre, the revenue the whole field's
