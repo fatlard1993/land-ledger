@@ -693,7 +693,14 @@ export default class FieldPanel extends FieldPanelOuter {
 			);
 
 		this._deleteBtn.options.onPointerPress = async () => {
-			if (await Dialog.confirm({ header: `Delete this property line?`, confirmLabel: 'Delete', intent: 'danger' }))
+			if (
+				await Dialog.confirm({
+					header: 'Delete this property line?',
+					body: 'Only the line goes. The fields, buildings, paths and equipment inside it stay.',
+					confirmLabel: 'Delete',
+					intent: 'danger',
+				})
+			)
 				callbacks.onDelete?.();
 		};
 

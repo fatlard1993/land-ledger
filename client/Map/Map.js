@@ -31,7 +31,7 @@ import {
 	reverseGeocode,
 	getLeases,
 } from '../api';
-import { geodesicAcreage, centroidFromGeometry, pointInPolygon } from '../geo';
+import { geodesicAcreage, centroidFromGeometry } from '../geo';
 import { eventEmoji } from '../Timeline/EventDialog';
 import { MapWrap } from '../Layout';
 
@@ -784,140 +784,63 @@ export default class MapView extends MapViewRoot {
 			showPanel: (parcel, handlers) => this.panel.showParcel(parcel, handlers),
 			showSelection: (t, e) => this._showSelection(t, e),
 			updateLabels: () => this._updateLabels(),
-			getHandlers: parcel => ({
-				onHide: () => {
-					this._selectionLayer.clearLayers();
-					this._selectedEntityKey = null;
-					this._updateLabels();
-				},
-				onSave: async data => {
-					const result = await updateParcel(parcel.id, { body: { _v: this._latest('parcels', parcel)._v, ...data } });
-
-					if (result?.status === 'error') return result;
-
-					if (result?.body && this.parcels?.body) {
-						this.parcels.body[parcel.id] = result.body;
-						this._renderParcelLayers();
-						this._updateLabels();
-					}
-					return result?.body;
-				},
-				onEditBoundary: () => {
-					this.panel.hide();
-					this._editParcelBoundary(parcel);
-				},
-				onCreateField: () => {
-					this.panel.hide();
-					new FieldDialog({
-						geometry: parcel.geometry,
-						acreage: parcel.acreage,
-						acreageUnit: parcel.acreageUnit,
-						prefillName: parcel.name,
-						onSave: async data => {
-							const result = await createField({ body: data });
-
-							if (result?.status === 'error') return result;
-
-							if (result?.body && this.fields?.body) {
-								this.fields.body[result.body.id] = result.body;
-								this._renderFieldLayers();
-								this._updateLabels();
-								this._detectAndPatchLocation(result.body.id, parcel.geometry);
-							}
-						},
-					});
-				},
-				onDelete: async () => {
-					await this._deleteParcelAndContents(parcel);
-				},
-			}),
+			getHandlers: parcel => this._parcelHandlers(parcel),
 		});
 		this._updateLabels();
 	}
 
-	async _deleteParcelAndContents(parcel) {
-		const geo = parcel.geometry;
-		const failures = [];
+	/** What a property line's panel does, whether its border or its label opened it. Deleting takes the line alone. */
+	_parcelHandlers(parcel) {
+		return {
+			onHide: () => {
+				this._selectionLayer.clearLayers();
+				this._selectedEntityKey = null;
+				this._updateLabels();
+			},
+			onSave: async data => {
+				const result = await updateParcel(parcel.id, { body: { _v: this._latest('parcels', parcel)._v, ...data } });
 
-		if (geo) {
-			// Fields — check polygon centroid
-			for (const field of Object.values(this.fields?.body || {})) {
-				const c = centroidFromGeometry(field.geometry);
+				if (result?.status === 'error') return result;
 
-				if (c && pointInPolygon(c.lat, c.lon, geo)) {
-					try {
-						if ((await deleteField(field.id))?.status === 'error') throw new Error('refused');
-						if (this.fields?.body) delete this.fields.body[field.id];
-					} catch {
-						failures.push(`field ${field.id}`);
-					}
+				if (result?.body && this.parcels?.body) {
+					this.parcels.body[parcel.id] = result.body;
+					this._renderParcelLayers();
+					this._updateLabels();
 				}
-			}
+				return result?.body;
+			},
+			onEditBoundary: () => {
+				this.panel.hide();
+				this._editParcelBoundary(parcel);
+			},
+			onCreateField: () => {
+				this.panel.hide();
+				new FieldDialog({
+					geometry: parcel.geometry,
+					acreage: parcel.acreage,
+					acreageUnit: parcel.acreageUnit,
+					prefillName: parcel.name,
+					onSave: async data => {
+						const result = await createField({ body: data });
 
-			// Buildings — check polygon centroid
-			for (const building of Object.values(this.buildings?.body || {})) {
-				const c = centroidFromGeometry(building.geometry);
+						if (result?.status === 'error') return result;
 
-				if (c && pointInPolygon(c.lat, c.lon, geo)) {
-					try {
-						if ((await deleteBuilding(building.id))?.status === 'error') throw new Error('refused');
-						if (this.buildings?.body) delete this.buildings.body[building.id];
-					} catch {
-						failures.push(`building ${building.id}`);
-					}
-				}
-			}
-
-			// Paths — check midpoint of first segment
-			for (const path of Object.values(this.paths?.body || {})) {
-				const coords = path.geometry?.coordinates;
-
-				if (coords?.length) {
-					const mid = coords[Math.floor(coords.length / 2)];
-					const [lon, lat] = mid;
-
-					if (pointInPolygon(lat, lon, geo)) {
-						try {
-							if ((await deletePath(path.id))?.status === 'error') throw new Error('refused');
-							if (this.paths?.body) delete this.paths.body[path.id];
-						} catch {
-							failures.push(`path ${path.id}`);
+						if (result?.body && this.fields?.body) {
+							this.fields.body[result.body.id] = result.body;
+							this._renderFieldLayers();
+							this._updateLabels();
+							this._detectAndPatchLocation(result.body.id, parcel.geometry);
 						}
-					}
-				}
-			}
-
-			// Equipment — check lat/lng directly
-			for (const item of Object.values(this.equipment?.body || {})) {
-				if (item.lat != null && item.lng != null && pointInPolygon(Number(item.lat), Number(item.lng), geo)) {
-					try {
-						if ((await deleteEquipment(item.id))?.status === 'error') throw new Error('refused');
-						if (this.equipment?.body) delete this.equipment.body[item.id];
-					} catch {
-						failures.push(`equipment ${item.id}`);
-					}
-				}
-			}
-		}
-
-		if (failures.length) {
-			new Notify({
-				intent: 'danger',
-				textContent: `Some items could not be deleted: ${failures.join(', ')}. Reload to see current state.`,
-			});
-			return;
-		}
-
-		if (refusedDelete(await deleteParcel(parcel.id), 'the property line')) return;
-		if (this.parcels?.body) delete this.parcels.body[parcel.id];
-
-		this._renderFieldLayers();
-		this._renderBuildingLayers();
-		this._renderPathLayers();
-		this._renderEquipmentMarkers();
-		this._renderParcelLayers();
-		this._updateLabels();
-		this.panel.hide();
+					},
+				});
+			},
+			onDelete: async () => {
+				if (refusedDelete(await deleteParcel(parcel.id), 'the property line')) return;
+				if (this.parcels?.body) delete this.parcels.body[parcel.id];
+				this._renderParcelLayers();
+				this.panel.hide();
+			},
+		};
 	}
 
 	_editParcelBoundary(parcel) {
@@ -1245,54 +1168,7 @@ export default class MapView extends MapViewRoot {
 				dollarColor: this._dollarColor(parcel.id),
 				onClick: () => {
 					this._showSelection('parcel', parcel);
-					this.panel.showParcel(parcel, {
-						onHide: () => {
-							this._selectionLayer.clearLayers();
-							this._selectedEntityKey = null;
-							this._updateLabels();
-						},
-						onSave: async data => {
-							const r = await updateParcel(parcel.id, { body: { _v: this._latest('parcels', parcel)._v, ...data } });
-							if (r?.status === 'error') return r;
-							if (r?.body && this.parcels?.body) {
-								this.parcels.body[parcel.id] = r.body;
-								this._renderParcelLayers();
-							}
-							return r?.body;
-						},
-						onEditBoundary: () => {
-							this.panel.hide();
-							this._editParcelBoundary(parcel);
-						},
-						onCreateField: () => {
-							this.panel.hide();
-							new FieldDialog({
-								geometry: parcel.geometry,
-								acreage: parcel.acreage,
-								acreageUnit: parcel.acreageUnit,
-								prefillName: parcel.name,
-								onSave: async data => {
-									const result = await createField({ body: data });
-
-									if (result?.status === 'error') return result;
-
-									if (result?.body && this.fields?.body) {
-										this.fields.body[result.body.id] = result.body;
-										this._renderFieldLayers();
-										this._updateLabels();
-										this._detectAndPatchLocation(result.body.id, parcel.geometry);
-									}
-								},
-							});
-						},
-						onDelete: async () => {
-							if (refusedDelete(await deleteParcel(parcel.id), 'the parcel')) return;
-							if (this.parcels?.body) delete this.parcels.body[parcel.id];
-							this._renderParcelLayers();
-							this._updateLabels();
-							this.panel.hide();
-						},
-					});
+					this.panel.showParcel(parcel, this._parcelHandlers(parcel));
 				},
 			});
 		}

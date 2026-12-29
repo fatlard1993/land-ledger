@@ -34,7 +34,7 @@ The second group on the left picks what you are drawing:
 - **Property line**: a border with no fill, for a legal parcel, with its owner and parcel number.
 - **Path or road**: click along it, and give it a width and a surface.
 
-**Be careful deleting a property line.** Deleting it from its panel can also delete every field, building, path and machine inside it. The question you are asked first doesn't say so, and there is no undo. [Back up](data.md#back-up) before you try.
+Deleting or selling a property line takes only the line. The fields, buildings, paths and machines inside it stay.
 
 ## Read the map
 
