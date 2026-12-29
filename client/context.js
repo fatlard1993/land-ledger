@@ -9,4 +9,11 @@ const context = new Oxject({
 	currentUser: null, // { id, name, roles } or null when auth disabled
 });
 
+/** Whether whoever is signed in may see revenue, budgets and loans, as the server has it: anyone may with sign-in off */
+export const seesFinancials = () => {
+	const { currentUser } = context;
+
+	return !currentUser || !!currentUser.roles.admin || !!currentUser.roles.financials;
+};
+
 export default context;

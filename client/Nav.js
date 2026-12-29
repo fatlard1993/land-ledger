@@ -1,7 +1,7 @@
 import { Elem, Icon, Notify } from '@vanilla-bean/components';
 
 import { BottomNav, NavItem, NavLink } from './Layout';
-import context from './context';
+import context, { seesFinancials } from './context';
 import { logout } from './api/auth';
 import { ROUTES } from './routes';
 
@@ -59,7 +59,6 @@ export default class Nav extends BottomNav {
 		const user = context.currentUser;
 
 		// Role helpers — when auth is disabled, currentUser is null and all gating is off
-		const canFinancials = !user || user.roles.admin || user.roles.financials;
 		// With auth off every route is open, so the Admin panel is too: it is where sign-in gets turned on
 		const isAdmin = !user || user.roles.admin;
 
@@ -72,7 +71,7 @@ export default class Nav extends BottomNav {
 		const middle = [
 			...(showLeases ? [LEASES_ITEM] : []),
 			...(showSupplies ? [SUPPLIES_ITEM] : []),
-			...(canFinancials ? [FINANCIALS_ITEM] : []),
+			...(seesFinancials() ? [FINANCIALS_ITEM] : []),
 			...(showIncidents ? [INCIDENTS_ITEM] : []),
 			...(showMaintenance ? [MAINTENANCE_ITEM] : []),
 			...(showFeeding ? [FEEDING_ITEM] : []),

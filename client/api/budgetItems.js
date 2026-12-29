@@ -1,10 +1,11 @@
 import { crudResource } from '@vanilla-bean/components';
 
 import { resolveConflict } from '../ConflictDialog.js';
+import { financialList } from './financialList';
 
 const budgetItems = crudResource('/budget-items', { apiId: 'budgetItems' });
 
-export const getBudgetItems = budgetItems.list;
+export const getBudgetItems = financialList(budgetItems.list);
 
 export const createBudgetItem = budgetItems.create;
 
