@@ -1,6 +1,7 @@
 import { Component, Elem, parseDate, SectionLabel, styled, theme } from '@vanilla-bean/components';
 
 import { DetailRow } from '../Layout';
+import { acresOf } from '../geo';
 import parseDetails from '../utils/parseDetails';
 import { formatDollar } from '../utils/format';
 
@@ -21,7 +22,7 @@ const Insight = styled(
 // break-even analysis, cover-crop ROI, and organic-matter trend across all seasons.
 // Returns immediately if there is no financial data for the most recent season.
 export function renderEconomics(field, events, container) {
-	const acreage = Number(field.acreage) || 0;
+	const acreage = acresOf(field);
 	const currentYear = new Date().getFullYear();
 
 	const seasonYears = [...new Set(events.map(e => e.season || parseDate(e.date)?.getFullYear()).filter(Boolean))].sort(
