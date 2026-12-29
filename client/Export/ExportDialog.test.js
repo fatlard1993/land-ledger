@@ -40,3 +40,14 @@ test('a farmhand is offered no export the server would refuse', async () => {
 test('with sign-in off everything is offered', async () => {
 	expect(await offered()).toEqual(expect.arrayContaining(['Revenue', 'Budget items', 'Full backup', 'Elevator']));
 });
+
+test("the full backup doesn't claim the app can restore from it", async () => {
+	await offered();
+
+	const { textContent } = [...document.querySelectorAll('.export-label')].find(
+		label => label.textContent === 'Full backup',
+	).parentElement;
+
+	expect(textContent).toContain("can't load it back");
+	expect(textContent).not.toContain('safe to restore');
+});

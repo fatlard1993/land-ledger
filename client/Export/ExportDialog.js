@@ -142,7 +142,7 @@ const EXPORTS = [
 		items: [
 			{
 				label: 'Full backup',
-				sub: 'JSON — complete database, safe to restore from',
+				sub: "JSON: your records in one file. The app can't load it back: to restore, keep copies of the .landLedger files",
 				url: '/export/json',
 				ext: 'json',
 				financial: true,
