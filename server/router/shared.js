@@ -100,7 +100,8 @@ function assembleData(share) {
 // ── HTML report builder ─────────────────────────────────────────────────────────
 
 // Text that isn't a date comes back as it was, so it is escaped like any other value
-const format = d => escHtml(formatDate(d, { locale: 'en-US', year: 'numeric', month: 'short', day: 'numeric' }) || null);
+const format = d =>
+	escHtml(formatDate(d, { locale: 'en-US', year: 'numeric', month: 'short', day: 'numeric' }) || null);
 
 export const escHtml = s =>
 	String(s ?? '—')
@@ -111,7 +112,9 @@ export const escHtml = s =>
 export function buildHtml(share, data, fieldMap) {
 	const colls = share.collections ?? [];
 	const now = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-	const dateRangeLabel = share.dateRange ? `${share.dateRange.start} to ${share.dateRange.end}` : 'All records';
+	const dateRangeLabel = share.dateRange
+		? escHtml(`${share.dateRange.start} to ${share.dateRange.end}`)
+		: 'All records';
 
 	const SECTION_STYLES = `
 		body { font-family: system-ui, -apple-system, sans-serif; max-width: 960px; margin: 0 auto; padding: 24px; color: #1a1a1a; }
@@ -184,7 +187,7 @@ export function buildHtml(share, data, fieldMap) {
 				sections += `<p style="font-size:13px;color:#555;margin:0 0 8px">
 					${field.acreage ? `<strong>${Number(field.acreage).toFixed(1)} acres</strong> · ` : ''}
 					${tenureLabel}
-					${field.county ? ` · ${field.county}, ${field.state}` : ''}
+					${field.county ? ` · ${escHtml(field.county)}, ${escHtml(field.state)}` : ''}
 				</p>`;
 			}
 			sections += `<table><thead><tr><th>Date</th><th>Season</th><th>Type</th><th>Description</th><th>Notes</th></tr></thead><tbody>`;
@@ -211,7 +214,7 @@ export function buildHtml(share, data, fieldMap) {
 			sections += `<tr>
   <td>${escHtml(e.name)}</td><td>${escHtml(e.type)}</td>
   <td>${e.tenure === 'own' ? 'Owned' : 'Leased'}</td>
-  <td>${e.usage ? `${Number(e.usage).toLocaleString()} ${e.usageUnit || ''}`.trim() : '—'}</td>
+  <td>${e.usage ? `${Number(e.usage).toLocaleString()} ${escHtml(e.usageUnit || '')}`.trim() : '—'}</td>
   <td>${escHtml(e.status || 'Active')}</td>
 </tr>`;
 		}
@@ -239,7 +242,7 @@ export function buildHtml(share, data, fieldMap) {
   <td>${escHtml(l.lender)}</td><td>${escHtml(l.entityName)}</td>
   <td>$${Number(l.loanAmount || 0).toLocaleString()}</td>
   <td>$${Number(l.currentBalance || l.loanAmount || 0).toLocaleString()}</td>
-  <td>${l.interestRate ? `${l.interestRate}%` : '—'}</td>
+  <td>${l.interestRate ? `${escHtml(l.interestRate)}%` : '—'}</td>
   <td>${format(l.maturityDate)}</td>
 </tr>`;
 		}

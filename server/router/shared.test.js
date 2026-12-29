@@ -127,6 +127,21 @@ describe('buildHtml', () => {
 		expect(html).toContain('&lt;img');
 	});
 
+	test('escapes every value a person typed', () => {
+		const evil = '<img src=x onerror=alert(1)>';
+		const html = buildHtml(
+			{ ...share, collections: ['events', 'equipment', 'loans'], dateRange: { start: evil, end: evil } },
+			{
+				events: [{ fieldId: 'f1', date: '2024-01-01' }],
+				equipment: [{ name: 'Tractor', usage: 10, usageUnit: evil }],
+				loans: [{ lender: 'Bank', interestRate: evil }],
+			},
+			{ f1: { name: 'Creek', county: evil, state: evil } },
+		);
+
+		expect(html).not.toContain('<img');
+	});
+
 	test('shows a fallback message when no collections produce records', () => {
 		const html = buildHtml(share, {}, {});
 		expect(html).toContain('No records');
