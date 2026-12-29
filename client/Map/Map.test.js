@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import MapView from './Map.js';
+import { naipTileUrl } from './naipLayer.js';
 
 const square = (west, south, size) => ({
 	type: 'Polygon',
@@ -69,4 +70,16 @@ test('deleting a property line takes the line and leaves what is inside it', asy
 	expect(deleted.map(url => new URL(url, 'http://farm').pathname)).toEqual(['/parcels/p1']);
 	expect(map.parcels.body).toEqual({});
 	expect(Object.keys(map.fields.body)).toEqual(['f1']);
+});
+
+test('a USDA picture is asked for by the ground its tile covers', () => {
+	const { origin, searchParams } = new URL(naipTileUrl({ z: 1, x: 1, y: 0 }));
+
+	expect(origin).toBe('https://apps.geo.fpac.usda.gov');
+	expect(
+		searchParams
+			.get('bbox')
+			.split(',')
+			.map(n => Math.round(Number(n))),
+	).toEqual([0, 0, 20037508, 20037508]);
 });

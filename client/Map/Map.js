@@ -55,6 +55,7 @@ import { editPathGeometry } from './PathEditing.js';
 import { createParcelDetection } from './ParcelDetection.js';
 import { loadReferenceFields, adoptReferenceField } from './ReferenceFields.js';
 import { createDrawModeToggle, createMapControls } from './MapControls.js';
+import { naipLayer } from './naipLayer.js';
 
 // A delete the server refused: said, with its reason, and the record left where it is
 const refusedDelete = (result, what) => {
@@ -214,11 +215,7 @@ export default class MapView extends MapViewRoot {
 			{ attribution: '© Esri', maxNativeZoom: 19, maxZoom: 22 },
 		);
 
-		// USDA NAIP — 1m res, updated for US agriculture (tiles native to zoom 18, upscaled beyond)
-		this._naipLayer = L.tileLayer(
-			'https://gis.apfo.usda.gov/arcgis/rest/services/NAIP/USDA_CONUS_PRIME/ImageServer/tile/{z}/{y}/{x}',
-			{ attribution: '© USDA FSA · NAIP', maxNativeZoom: 18, maxZoom: 22, crossOrigin: true },
-		);
+		this._naipLayer = naipLayer();
 
 		// Esri World Imagery + USGS topo labels overlay
 		this._satelliteLabelsLayer = L.tileLayer(

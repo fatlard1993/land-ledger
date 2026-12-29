@@ -268,5 +268,7 @@ module.exports = {
 		'pageerror',
 		'resizes',
 		'qts', // unit abbreviations: pints, quarts
+		'jpgpng', // an ArcGIS picture format
+		'conus', // the contiguous US, as the USDA names its imagery
 	],
 };

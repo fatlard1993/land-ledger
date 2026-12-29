@@ -118,7 +118,16 @@ const startApp = async () => {
 // The app's NAIP pictures come from the USDA's server. These are the same pictures from the USGS's copy, which answers
 // more reliably and goes down to zoom 16
 const AERIAL = 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile';
-const NAIP = /\/NAIP\/USDA_CONUS_PRIME\/ImageServer\/tile\/(\d+)\/(\d+)\/(\d+)$/;
+const NAIP = '/geo-imagery/rest/services/naip/conus_naip/ImageServer/exportImage';
+const WORLD = 2 * 20037508.342789244;
+
+/** The map tile a USDA picture covers, as the USGS names it: zoom, row and column */
+const tileOf = bbox => {
+	const [west, , east, north] = bbox.split(',').map(Number);
+	const size = east - west;
+
+	return [Math.log2(WORLD / size), (WORLD / 2 - north) / size, (west + WORLD / 2) / size].map(Math.round).join('/');
+};
 const tiles = new Map();
 
 const fetchTile = async tile => {
@@ -249,7 +258,7 @@ try {
 	const answer = async request => {
 		const { origin, pathname, searchParams } = new URL(request.url());
 		const json = body => request.respond({ contentType: 'application/json', body: JSON.stringify(body) });
-		const tile = pathname.match(NAIP)?.slice(1).join('/');
+		const tile = pathname === NAIP && tileOf(searchParams.get('bbox'));
 
 		if (tile) {
 			return request.respond({
