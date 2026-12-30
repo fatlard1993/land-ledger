@@ -1,4 +1,5 @@
 import { serveApp, serveStatic, withErrors } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
 
 import { requireAuth, requireRole } from '../auth';
 import { enforceJsonBodyLimit, MAX_JSON_BYTES } from '../utils/limitBody.js';
@@ -19,6 +20,8 @@ import presenceRoutes from './presence';
 import authRoutes from './auth';
 import sharedRoutes from './shared';
 import apiDocsRoutes from './apiDocs';
+
+const log = new Log({ tag: 'router' });
 
 let _agAnalyticsKey = null;
 
@@ -111,5 +114,5 @@ const router = async (request, server) => {
 
 // Bad JSON and invalid fields answer 400, a stale edit 409 with { _conflict, current } for the conflict dialog; anything else is logged and answers 500
 export default withErrors(router, {
-	log: (...args) => console.error('[router]', ...args),
+	log: (...args) => log.error(...args),
 });

@@ -1,4 +1,7 @@
 import { requestMatch } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
+
+const log = new Log({ tag: 'geocode' });
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const NOMINATIM_REVERSE = 'https://nominatim.openstreetmap.org/reverse';
@@ -35,7 +38,7 @@ const geocodeRouter = async request => {
 				state: address.state_code?.toUpperCase() || address.state || '',
 			});
 		} catch (error) {
-			console.error('Reverse geocode failed:', error.message);
+			log.error('Reverse geocode failed:', error.message);
 
 			return new Response('Reverse geocode failed', { status: 502 });
 		}
@@ -78,7 +81,7 @@ const geocodeRouter = async request => {
 			})),
 		);
 	} catch (error) {
-		console.error('Geocode failed:', error.message);
+		log.error('Geocode failed:', error.message);
 
 		return new Response('Geocode failed', { status: 502 });
 	}

@@ -1,4 +1,7 @@
 import { requestMatch } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
+
+const log = new Log({ tag: 'reference-fields' });
 
 const OVERPASS_MIRRORS = [
 	'https://overpass-api.de/api/interpreter',
@@ -92,7 +95,7 @@ const _loadFields = async (south, west, north, east, agAnalyticsKey) => {
 				return Response.json({ features: (data?.results?.features || []).map(agAnalyticsToFeature), source: 'clu' });
 			}
 		} catch (err) {
-			console.warn('Ag-Analytics fetch failed:', err?.message);
+			log.warn('Ag-Analytics fetch failed:', err?.message);
 		}
 	}
 
@@ -110,7 +113,7 @@ const _loadFields = async (south, west, north, east, agAnalyticsKey) => {
 			);
 
 			if (!res.ok) {
-				console.warn(`Overpass ${mirror} returned ${res.status}`);
+				log.warn(`Overpass ${mirror} returned ${res.status}`);
 				continue;
 			}
 
@@ -121,11 +124,11 @@ const _loadFields = async (south, west, north, east, agAnalyticsKey) => {
 
 			return Response.json({ features, source: 'osm' });
 		} catch (err) {
-			console.warn(`Overpass ${mirror} failed:`, err?.message);
+			log.warn(`Overpass ${mirror} failed:`, err?.message);
 		}
 	}
 
-	console.warn('All reference field sources failed');
+	log.warn('All reference field sources failed');
 
 	return Response.json({ features: [], error: true, message: 'All sources failed' });
 };

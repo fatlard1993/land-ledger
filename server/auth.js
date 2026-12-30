@@ -1,7 +1,10 @@
 import { createHash, timingSafeEqual } from 'crypto';
 
 import { nanoid } from 'nanoid';
+import Log from '@vanilla-bean/log';
 import settingsDb from './database/settings';
+
+const log = new Log({ tag: 'auth' });
 
 // Tokens are kept only as their sha256 digest, so the settings file alone can't sign anyone in
 export const digest = token => createHash('sha256').update(token).digest('hex');
@@ -17,8 +20,7 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const sessions = () => settingsDb.get('sessions') ?? {};
 const expired = session => Date.now() - session.createdAt > SESSION_TTL_MS;
 
-const saveSessions = next =>
-	settingsDb.set('sessions', next).catch(error => console.error('[auth] sessions not saved:', error));
+const saveSessions = next => settingsDb.set('sessions', next).catch(error => log.error('Sessions not saved:', error));
 
 // Drops sessions that have run out — called once settings are loaded
 export async function pruneSessions() {

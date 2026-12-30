@@ -1,6 +1,9 @@
 import { requestMatch } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
 
 import { MAX_FILE_BYTES } from '../utils/limitBody.js';
+
+const log = new Log({ tag: 'import' });
 
 const importRouter = async request => {
 	const match = requestMatch('POST', '/import/geojson', request);
@@ -29,7 +32,7 @@ const importRouter = async request => {
 
 		return Response.json({ features: polygonFeatures });
 	} catch (error) {
-		console.error('Import failed:', error);
+		log.error('Import failed:', error);
 
 		return new Response('Invalid file', { status: 400 });
 	}

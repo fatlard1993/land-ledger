@@ -1,5 +1,8 @@
 import { Low } from 'lowdb';
+import Log from '@vanilla-bean/log';
 import { jsonFile } from './jsonFile.js';
+
+const log = new Log({ tag: 'cache' });
 
 // A JSON file holding one map of cached answers under `key`; writes queue behind each other so two never overlap,
 // and a failed write is logged without stopping the next
@@ -26,7 +29,7 @@ export const cacheFile = ({ key, label }) => {
 			cache._writeQueue = cache._writeQueue
 				.catch(() => {})
 				.then(() => cache.db.write())
-				.catch(error => console.error(`${label} cache write failed:`, error));
+				.catch(error => log.error(`${label} write failed:`, error));
 
 			return cache._writeQueue;
 		},

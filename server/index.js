@@ -5,6 +5,7 @@ import path from 'path';
 import { existsSync } from 'fs';
 
 import { devConsole } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
 import Argi from 'argi-cli';
 
 import database from './database';
@@ -20,6 +21,8 @@ import { migrateApiTokens, pruneSessions, setTlsActive } from './auth';
 import { setPrecisionLayersPath } from './router/precisionLayers';
 
 import './exit';
+
+const log = new Log({ tag: 'auth' });
 
 const { options } = new Argi({
 	options: {
@@ -82,7 +85,7 @@ if (!settingsDb.get('accounts')?.length) {
 		},
 	]);
 
-	console.log('[auth] Default admin account created — passkey is "admin". Change it before enabling auth.');
+	log('Default admin account created — passkey is "admin". Change it before enabling auth.');
 	await settingsDb.set('adminPasskeyIsDefault', true);
 }
 

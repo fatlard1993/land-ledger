@@ -41,6 +41,7 @@
 		"@turf/dissolve": "^7.4.0",
 		"@turf/union": "^7.4.0",
 		"@vanilla-bean/components": "^7.12.0",
+		"@vanilla-bean/log": "^8.0.0",
 		"argi-cli": "^1.0.0",
 		"chart.js": "^4.6.1",
 		"leaflet": "^1.9.4",

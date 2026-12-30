@@ -1,4 +1,7 @@
 import { requestMatch } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
+
+const log = new Log({ tag: 'parcels' });
 
 const OVERPASS_MIRRORS = [
 	'https://overpass.kumi.systems/api/interpreter',
@@ -187,7 +190,7 @@ const parcelBoundariesRouter = async request => {
 
 			if (result.features.length > 0) return Response.json(result);
 		} catch (error) {
-			console.warn('ArcGIS parcel query failed, falling back to OSM:', error.message);
+			log.warn('ArcGIS parcel query failed, falling back to OSM:', error.message);
 		}
 	}
 
@@ -197,7 +200,7 @@ const parcelBoundariesRouter = async request => {
 
 		return Response.json(result);
 	} catch (error) {
-		console.error('Parcel boundary fetch failed:', error.message);
+		log.error('Parcel boundary fetch failed:', error.message);
 
 		return new Response('Failed to fetch parcel boundaries', { status: 502 });
 	}

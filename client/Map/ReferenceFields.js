@@ -1,10 +1,13 @@
 import L from 'leaflet';
 import { Notify } from '@vanilla-bean/components';
+import Log from '@vanilla-bean/log';
 
 import { getReferenceFields } from '../api';
 import { geodesicAcreage } from '../geo';
 import { REFERENCE_STYLE, REFERENCE_HOVER_STYLE } from './mapStyles.js';
 import FieldDialog from './FieldDialog';
+
+const log = new Log({ tag: 'reference-fields' });
 
 /**
  * Loads CLU / OSM reference field outlines into the given reference layer.
@@ -96,7 +99,7 @@ export async function loadReferenceFields({ map, referenceLayer, fields, refBtn,
 			});
 		}
 	} catch (error) {
-		console.error('Reference field load failed:', error); // eslint-disable-line no-console
+		log.error('Reference field load failed:', error);
 		new Notify({
 			intent: 'danger',
 			textContent: 'Could not reach field outline service — try again in a moment',

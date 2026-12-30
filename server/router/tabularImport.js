@@ -1,4 +1,5 @@
 import { requestMatch } from '@vanilla-bean/components/app';
+import Log from '@vanilla-bean/log';
 
 import parseCSV from '../utils/parseCSV';
 import { MAX_FILE_BYTES, MAX_IMPORT_ROWS } from '../utils/limitBody.js';
@@ -8,6 +9,8 @@ import events from '../database/events';
 import supplies from '../database/supplies';
 import revenue from '../database/revenue';
 import maintenance from '../database/maintenance';
+
+const log = new Log({ tag: 'import' });
 
 const COLLECTIONS = {
 	events,
@@ -69,7 +72,7 @@ const tabularImportRouter = async request => {
 
 			return Response.json({ columns, rows });
 		} catch (error) {
-			console.error('[tabularImport] parse failed:', error);
+			log.error('Table parse failed:', error);
 
 			return new Response('Could not parse file', { status: 400 });
 		}
@@ -139,7 +142,7 @@ const tabularImportRouter = async request => {
 				await crud.create(record);
 				created++;
 			} catch (error) {
-				console.error('[tabularImport] row failed:', error);
+				log.error('Table row failed:', error);
 				errors++;
 			}
 		}
